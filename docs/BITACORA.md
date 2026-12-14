@@ -74,3 +74,29 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - La librería `xlsx` de npm (0.18.5) tiene vulnerabilidades conocidas y no se actualiza en npm; se usará solo para escribir archivos propios. Evaluar la versión del sitio de SheetJS u otra librería antes de la fase 5.
   - Crear el repositorio en GitHub y activar Pages.
   - Fase 2: registro de alimentación, agua, caminata y piano.
+
+---
+
+## Iteración 5 — 2026-12-14 — Fase 2: registro de hábitos
+
+- **Rama:** `feature/fase-2-registro` (desde `develop`, que ya incluye la fase 1)
+- **Qué se hizo:** se mergeó la fase 1 a `develop` (commit de merge). En la fase 2 se implementó el registro de alimentación (comidas con autocompletado y extras), agua (vasos y ml libres), caminata y piano (con cronómetro o minutos), con navegación por día para cargar días anteriores y fecha y hora editables en cada entrada. Se agregó la base con las tablas de hábitos, un repositorio genérico, el store de Pinia, utilidades de fecha, metas, cronómetro y formato de registros, y los componentes de la pantalla "Hoy".
+- **Decisiones tomadas (y quién las tomó):**
+  - Vaso por defecto de 500 ml, configurable en la base (usuario).
+  - Minutos de caminata y piano con cronómetro o escritos a mano (usuario).
+  - Pantalla "Hoy" con cuatro tarjetas (usuario).
+  - Extra con descripción, fecha, hora y comida asociada (usuario).
+  - Al cargar un día anterior, la hora por defecto es la hora actual en ese día, editable (Claude; confirmar).
+  - El cronómetro mide con la hora real y no con ticks, para que siga correcto si iOS pausa la pantalla (Claude).
+  - Borrar un registro pide confirmación (Claude).
+  - La pieza de piano actual ("Clair de Lune", dicha por el usuario) se guarda como ajuste y cada sesión de pieza registra su nombre.
+- **Pedido nuevo del usuario:** animación de agujero negro que absorbe el número de la racha perdida y lo deja en cero. Se anotó en `docs/PLAN.md` para la fase 4, con los detalles por definir.
+- **Archivos creados/modificados:** `src/db/` (`database.js`, `repositorio.js`), `src/stores/registro.js`, `src/utils/` (`fecha.js`, `metas.js`, `cronometro.js`, `registros.js`), `src/components/` (tarjeta, hoja de carga, lista y cinco formularios), `src/App.vue` y los tests `*.spec.js` correspondientes. `docs/PLAN.md` y `docs/BITACORA.md` actualizados.
+- **Tests y coverage:** 47 tests en 9 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 97% líneas (umbral 70%). El build de producción funciona.
+- **No verificado:** la app todavía no se probó a mano en un navegador ni en el iPhone; solo con tests automáticos y build.
+- **Pendientes / próximos pasos:**
+  - Probar la pantalla en el navegador y en el iPhone, y ajustar el diseño.
+  - Pantalla de ajustes para cambiar tamaño del vaso y pieza actual (hoy solo existen en la base).
+  - Editar registros existentes (por ahora solo se pueden eliminar); entra con el historial de la fase 3.
+  - Fase 3: historial y calendario.
+  - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
