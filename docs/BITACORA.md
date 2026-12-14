@@ -56,3 +56,21 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Límite de uso (usuario):** el evento permitido no puede usarse todos los días. Se eligió combinar máximo por semana y descanso entre usos, con 1 por semana y 7 días. Nota de Claude: 1 por semana calendario y 7 días de descanso se solapan, porque el descanso de 7 días ya impide más de un uso en cualquier período de 7 días. Resolución del usuario: solo descanso de 7 días para el evento permitido, y sin límite propio para el escudo de racha ni el día libre.
 - **Aprobado por el usuario:** máximos de cargas con XP por día (comidas 4, agua 4, caminata 1, piano 2), bonus de +5% por categoría y costos de premios (evento permitido 3, escudo de racha 4, día libre 7 tokens).
 - **Pendientes / próximos pasos:** nombres de las categorías de nivel (el usuario dio una lista de ejemplo), confirmar Git (`main` y `develop`) y las librerías (Vitest, Vue Test Utils, Pinia, Dexie, jsPDF, SheetJS), y arrancar la fase 1.
+
+---
+
+## Iteración 4 — 2026-12-14 — Fase 1: esqueleto del proyecto
+
+- **Rama:** `feature/fase-1-esqueleto` (desde `develop`)
+- **Qué se hizo:** se inicializó Git con `main` y `develop` y un primer commit con la documentación. Se creó el proyecto Vue 3 + Vite con plugin PWA, Pinia, Dexie, jsPDF, SheetJS, Vitest, Vue Test Utils y fake-indexeddb. Se configuró coverage con umbral del 70% y un workflow de GitHub Actions para desplegar en GitHub Pages. Se escribieron una pantalla mínima, una utilidad de fecha y la base Dexie con tests.
+- **Decisiones tomadas (y quién las tomó):**
+  - Git con `main` y `develop`, y librerías de la fase 1 (usuario).
+  - La ruta base de la PWA se toma de la variable `VITE_BASE`, que el workflow completa con el nombre del repositorio (Claude, para no asumir el nombre del repo).
+  - Nombres de las categorías de nivel: queda la lista de ejemplo del usuario, sin confirmar.
+- **Archivos creados/modificados:** `package.json`, `vite.config.js`, `index.html`, `.gitignore`, `src/` (`main.js`, `App.vue`, `utils/fecha.js`, `db/database.js` y sus tests), `.github/workflows/deploy.yml`, `README.md`.
+- **Tests y coverage:** 4 tests en 3 archivos, todos pasan. Coverage 100% (umbral 70%). El build de producción genera el service worker.
+- **Pendientes / próximos pasos:**
+  - Íconos de la PWA (aún no hay; sin ellos el ícono de la pantalla de inicio será genérico).
+  - La librería `xlsx` de npm (0.18.5) tiene vulnerabilidades conocidas y no se actualiza en npm; se usará solo para escribir archivos propios. Evaluar la versión del sitio de SheetJS u otra librería antes de la fase 5.
+  - Crear el repositorio en GitHub y activar Pages.
+  - Fase 2: registro de alimentación, agua, caminata y piano.
