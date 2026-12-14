@@ -62,9 +62,9 @@ Ayudar a construir mejores hábitos diarios con una app simple, de poco ruido vi
 
 Valores dados por el usuario, marcados como estimativos y sujetos a balanceo:
 
-- **Carga:** cada entrada registrada suma 100 XP.
-- **Hito completado (meta diaria de una categoría):** suma 500 XP.
-- **Racha por categoría:** 100 XP el primer día, más 25 XP por cada día consecutivo, hasta un tope de 300 XP.
+- **Carga:** cada entrada registrada suma 50 XP.
+- **Hito completado (meta diaria de una categoría):** suma 250 XP.
+- **Racha por categoría:** 50 XP el primer día, más 12 XP por cada día consecutivo, hasta un tope de 150 XP.
 - **Extra (golosina u otro):** resta 70 XP.
 - **Niveles:** del 1 al 100, cada nivel pide 1000 XP. Al llegar al nivel 100 hay un "reset" que suma 1 a un contador de resets.
 - **Categorías:** cada 5 resets se sube de categoría, con nombres de piedras y metales de menor a mayor valor (ejemplo del usuario: hierro, cobre, bronce, plata, oro, diamante, esmeralda, rubí). Cada categoría suma un bonus semanal de 300 XP.
@@ -75,8 +75,9 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 ### Ajustes de balance decididos por el usuario
 
 - **Racha:** una por categoría (comidas, agua, caminata, piano). Se suma solo los días que se cumple la meta de esa categoría.
-- **Límite de XP por carga:** cada categoría da XP de carga hasta un máximo de cargas por día, para evitar farmear. El hito sigue dando 500 XP. Máximos de cargas con XP por día (aprobados): 4 en comidas, 4 en agua, 1 en caminata y 2 en piano.
+- **Límite de XP por carga:** cada categoría da XP de carga hasta un máximo de cargas por día, para evitar farmear. El hito da 250 XP. Máximos de cargas con XP por día (aprobados): 4 en comidas, 4 en agua, 1 en caminata y 2 en piano.
 - **Extra:** resta 200 XP (reemplaza los 70 XP provisionales). Nunca baja de nivel, solo el XP del nivel actual.
+- **Rebalanceo de la fase 6 (usuario):** con los valores originales un día perfecto daba hasta 4300 XP (~4 niveles). Se pidió un máximo de unos 2 niveles por día y se eligió escalar a la mitad: carga 50, hito 250, racha 50 (+12 por día, tope 150). Un día perfecto da como máximo unos 1950 XP antes del bonus por categoría. Los extras siguen restando 200 XP.
 - **Bonus por categoría:** en porcentaje de XP (reemplaza los 300 XP fijos semanales). Porcentaje aprobado: +5% de XP por cada categoría alcanzada.
 - **Escudo de racha:** un token protege la racha de una categoría si se falla un día.
 - **Tokens:** 1 por día perfecto (las 4 metas), +3 por semana perfecta, +5 por cada reset de nivel.

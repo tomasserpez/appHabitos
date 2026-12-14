@@ -166,3 +166,22 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Probar en un iPhone real: compartir PDF, Excel y backup hacia Archivos, y restaurar.
   - Íconos de la PWA.
   - Fase 6: pulido, revisión del balance de XP y prueba de batería con el fondo animado.
+
+---
+
+## Iteración 9 — 2026-12-14 — Fase 6: íconos, balance de XP y accesibilidad
+
+- **Rama:** `feature/fase-6-pulido` (desde `develop`, que ya incluye la fase 5)
+- **Qué se hizo:** se mergeó la fase 5 a `develop`. Se creó el ícono de la PWA (agujero negro tragando una estrella) en SVG y en PNG de 180, 192 y 512 px más una versión "maskable"; se agregaron al manifest y a `index.html` (apple-touch-icon). Se rebalanceó el XP para que un día perfecto dé como máximo unos 2 niveles. Se mejoró la accesibilidad: contraste de los botones con texto blanco (ahora sobre el violeta más oscuro), tamaño táctil mínimo de 44 px en botones pequeños y mayor contraste en la barra de pestañas.
+- **Decisiones tomadas (y quién las tomó):**
+  - Diseño del ícono: agujero negro tragando una estrella (usuario).
+  - Máximo de unos 2 niveles por día, logrado escalando XP a la mitad: carga 50, hito 250, racha 50 (+12 por día, tope 150); extra sigue en -200 (usuario).
+  - Alcance del pulido: solo íconos, balance y accesibilidad/detalles visuales (usuario).
+  - Colores y gradientes del ícono, y el script `scripts/generar-iconos.sh` con `sips` (Claude).
+- **Archivos creados/modificados:** `public/` (íconos), `scripts/generar-iconos.sh`, `vite.config.js`, `index.html`, `src/game/reglas.js` y sus tests, estilos de varios componentes, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 171 tests en 20 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona, también con `VITE_BASE=/appHabitos/` (las rutas de íconos quedan bien).
+- **Revisión:** se vio el ícono renderizado. No se probó en un iPhone real (ícono en la pantalla de inicio, batería del fondo animado, hoja de compartir).
+- **Pendientes / próximos pasos:**
+  - Probar todo en un iPhone real.
+  - Crear el repositorio en GitHub, activar Pages y desplegar (requiere tu confirmación).
+  - Las XP ya acumuladas se recalculan solas con los valores nuevos.

@@ -118,7 +118,7 @@ async function guardarDias() {
 h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .chico { font-size: .85rem; color: var(--texto-suave); margin: 4px 0 10px; line-height: 1.4; }
 .botones { display: grid; gap: 8px; }
-.botones button, .archivo { padding: 14px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; font: inherit; text-align: center; }
+.botones button, .archivo { padding: 14px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; font: inherit; text-align: center; }
 .archivo { background: var(--panel); border: 1px solid var(--borde); position: relative; overflow: hidden; }
 .archivo input { position: absolute; inset: 0; opacity: 0; width: 100%; }
 .dias { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .9rem; }

@@ -90,13 +90,13 @@ async function exportar(formato) {
 h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .chico { font-size: .85rem; color: var(--texto-suave); margin: 4px 0 10px; }
 .atajos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.atajos button { padding: 10px 4px; font: inherit; font-size: .85rem; border-radius: 10px; border: 1px solid var(--borde); background: var(--panel); color: inherit; }
-.atajos .activa { background: var(--acento); border-color: var(--acento); color: #fff; }
+.atajos button { padding: 12px 4px; min-height: 44px; font: inherit; font-size: .85rem; border-radius: 10px; border: 1px solid var(--borde); background: var(--panel); color: inherit; }
+.atajos .activa { background: var(--acento-fuerte); border-color: var(--acento-fuerte); color: #fff; }
 .fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .fechas label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
 .fechas input { font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--borde); background: rgba(0, 0, 0, .3); color: inherit; min-width: 0; }
 .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.botones button { padding: 14px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; font: inherit; }
+.botones button { padding: 14px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; font: inherit; }
 .botones button:disabled { opacity: .4; }
 .error { color: #ff8a8a; margin: 4px 0 10px; font-size: .9rem; }
 .mensaje { margin: 10px 0 0; color: var(--ok); }

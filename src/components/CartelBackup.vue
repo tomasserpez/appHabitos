@@ -23,7 +23,7 @@ const datos = useDatosStore()
 .cartel { margin-bottom: 14px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--rosa) !important; box-shadow: 0 0 14px rgba(255, 107, 214, .25); }
 p { margin: 0 0 10px; font-size: .9rem; line-height: 1.4; }
 .botones { display: flex; gap: 8px; }
-button { flex: 1; padding: 10px; border-radius: 10px; font: inherit; border: 0; }
-.ir { background: var(--acento); color: #fff; }
+button { flex: 1; padding: 12px; min-height: 44px; border-radius: 10px; font: inherit; border: 0; }
+.ir { background: var(--acento-fuerte); color: #fff; }
 .descartar { background: none; border: 1px solid var(--borde); color: var(--texto-suave); }
 </style>

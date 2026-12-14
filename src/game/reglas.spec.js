@@ -20,7 +20,7 @@ describe('reglas', () => {
     expect(p.categoria).toBe(CATEGORIAS.at(-1))
     expect(p.bonus).toBeCloseTo(0.35)
   })
-  it('xpRacha sube 25 por día hasta 300', () => {
-    expect([1, 2, 3, 9, 10, 50].map(xpRacha)).toEqual([100, 125, 150, 300, 300, 300])
+  it('xpRacha sube 12 por día hasta 150', () => {
+    expect([1, 2, 3, 9, 10, 50].map(xpRacha)).toEqual([50, 62, 74, 146, 150, 150])
   })
 })

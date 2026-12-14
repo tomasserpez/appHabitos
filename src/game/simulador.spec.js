@@ -26,8 +26,8 @@ describe('simular', () => {
 
   it('un día perfecto: cargas + hitos + racha día 1 + 1 token', () => {
     const e = simular({ resumen: unir(perfecto(D(0))), hoy: D(0) })
-    // cargas: 4+1+1+1 = 7 * 100; hitos: 4 * 500; racha día 1: 4 * 100
-    expect(e.xp).toBe(700 + 2000 + 400)
+    // cargas: 4+1+1+1 = 7 * 50; hitos: 4 * 250; racha día 1: 4 * 50
+    expect(e.xp).toBe(350 + 1000 + 200)
     expect(e.tokens).toBe(1)
     expect(e.diaPerfectoHoy).toBe(true)
     expect(e.rachas).toEqual({ comidas: 1, agua: 1, caminata: 1, piano: 1 })
@@ -38,18 +38,18 @@ describe('simular', () => {
     const f = D(0)
     const agua = Array.from({ length: 10 }, () => ({ fecha: f, ml: 100 }))
     const e = simular({ resumen: unir({ agua }), hoy: f })
-    expect(e.xp).toBe(400)
+    expect(e.xp).toBe(200)
   })
 
-  it('la racha sube 25 por día hasta 300', () => {
+  it('la racha sube 12 por día hasta 150', () => {
     const dias = Array.from({ length: 10 }, (_, i) => perfecto(D(i)))
     const sin = simular({ resumen: unir(...dias.slice(0, 1)), hoy: D(0) }).xp
     const todos = simular({ resumen: unir(...dias), hoy: D(9) })
     expect(todos.rachas.agua).toBe(10)
-    // día 10: cargas 700 + hitos 2000 + racha 4 * 300
+    // día 10: cargas 350 + hitos 1000 + racha 4 * 150
     const diaDiez = simular({ resumen: unir(...dias), hoy: D(9) }).xp - simular({ resumen: unir(...dias.slice(0, 9)), hoy: D(8) }).xp
-    expect(diaDiez).toBe(700 + 2000 + 1200)
-    expect(sin).toBe(3100)
+    expect(diaDiez).toBe(350 + 1000 + 600)
+    expect(sin).toBe(1550)
   })
 
   it('un día cerrado sin cumplir rompe la racha y la registra como perdida', () => {
@@ -69,7 +69,7 @@ describe('simular', () => {
     const f = D(0)
     const base = simular({ resumen: unir({ comidas: [{ fecha: f, tipo: 'cena' }] }), hoy: f }).xp
     const con = simular({ resumen: unir({ comidas: [{ fecha: f, tipo: 'cena' }], extras: [{ fecha: f }] }), hoy: f }).xp
-    expect(base).toBe(100)
+    expect(base).toBe(50)
     expect(con).toBe(0)
     const muchos = simular({ resumen: unir({ extras: Array(10).fill({ fecha: f }) }), hoy: f })
     expect(muchos.xp).toBe(0)
@@ -171,11 +171,11 @@ describe('simular', () => {
   })
 
   it('el reset de nivel suma 5 tokens', () => {
-    const dias = Array.from({ length: 45 }, (_, i) => perfecto(D(i)))
-    const e = simular({ resumen: unir(...dias), hoy: D(44) })
+    const dias = Array.from({ length: 90 }, (_, i) => perfecto(D(i)))
+    const e = simular({ resumen: unir(...dias), hoy: D(89) })
     expect(e.resets).toBeGreaterThanOrEqual(1)
-    // 45 días perfectos + 6 semanas cerradas * 3 + 5 por cada reset
-    expect(e.tokens).toBe(45 + 18 + 5 * e.resets)
+    // 90 días perfectos + 12 semanas cerradas * 3 + 5 por cada reset
+    expect(e.tokens).toBe(90 + 36 + 5 * e.resets)
   })
 
   it('al editar o borrar registros el XP se ajusta porque se recalcula', () => {

@@ -128,10 +128,10 @@ h2 { margin: 0; color: var(--cat); text-shadow: 0 0 12px var(--cat); }
 .costo { color: var(--cian); font-weight: 700; margin-left: 6px; }
 .accion { display: flex; gap: 8px; }
 .accion input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--borde); background: rgba(0, 0, 0, .3); color: inherit; }
-.accion button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font: inherit; }
+.accion button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--acento-fuerte); color: #fff; font: inherit; }
 .accion button:disabled { opacity: .4; }
 .mensaje { margin: 10px 0 0; color: var(--ok); }
 .usados li { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; }
-.usados button { border: 0; background: none; color: inherit; opacity: .7; padding: 6px; }
+.usados button { border: 0; background: none; color: inherit; opacity: .85; padding: 6px; min-width: 44px; min-height: 44px; }
 .ayuda { line-height: 1.5; }
 </style>
