@@ -11,10 +11,15 @@ import FormComida from './components/FormComida.vue'
 import FormExtra from './components/FormExtra.vue'
 import FormAgua from './components/FormAgua.vue'
 import FormMinutos from './components/FormMinutos.vue'
+import TabBar from './components/TabBar.vue'
+import Calendario from './components/Calendario.vue'
+import Ajustes from './components/Ajustes.vue'
 
 const store = useRegistroStore()
 const abierta = ref(null) // 'comidas' | 'agua' | 'caminata' | 'piano'
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
+const vista = ref('hoy') // 'hoy' | 'historial' | 'ajustes'
+const editando = ref(null) // item de la lista que se está editando
 
 onMounted(() => store.iniciar())
 
@@ -30,82 +35,126 @@ const items = computed(() => {
   const r = store.registros
   if (abierta.value === 'comidas') {
     return [
-      ...r.comidas.map((x) => ({ ...formatearRegistro('comidas', x), tabla: 'comidas' })),
-      ...r.extras.map((x) => ({ ...formatearRegistro('extras', x), tabla: 'extras' }))
+      ...r.comidas.map((x) => ({ ...formatearRegistro('comidas', x), tabla: 'comidas', registro: x })),
+      ...r.extras.map((x) => ({ ...formatearRegistro('extras', x), tabla: 'extras', registro: x }))
     ].sort((a, b) => a.hora.localeCompare(b.hora))
   }
   const tabla = tablaDe[abierta.value]
-  return tabla ? r[tabla].map((x) => ({ ...formatearRegistro(tabla, x), tabla })) : []
+  return tabla ? r[tabla].map((x) => ({ ...formatearRegistro(tabla, x), tabla, registro: x })) : []
 })
 
-function guardar(tabla, datos) {
-  return store.agregar(tabla, datos)
+/** Alta de un registro nuevo o, si se está editando uno, modificación del existente. */
+async function guardar(tabla, datos) {
+  if (editando.value) {
+    await store.actualizar(tabla, editando.value.id, datos)
+    editando.value = null
+    return
+  }
+  await store.agregar(tabla, datos)
 }
 function guardarMinutos(tabla, { minutos, opcion, fechaHora }) {
-  if (tabla === 'caminatas') return store.agregar(tabla, { minutos, tipo: opcion, fechaHora })
-  return store.agregar(tabla, {
+  if (tabla === 'caminatas') return guardar(tabla, { minutos, tipo: opcion, fechaHora })
+  return guardar(tabla, {
     minutos,
     bloque: opcion,
     pieza: opcion === 'pieza' ? store.piezaActual : null,
     fechaHora
   })
 }
+function abrir(que) {
+  editando.value = null
+  pestana.value = 'comida'
+  abierta.value = que
+}
+function cerrar() {
+  editando.value = null
+  abierta.value = null
+}
+function editar(item) {
+  editando.value = item
+  if (item.tabla === 'extras') pestana.value = 'extra'
+  else if (item.tabla === 'comidas') pestana.value = 'comida'
+}
+async function elegirDia(fecha) {
+  await store.irAFecha(fecha)
+  vista.value = 'hoy'
+}
+function cambiarVista(v) {
+  cerrar()
+  vista.value = v
+}
 function eliminar(item) {
   if (!window.confirm('¿Eliminar este registro?')) return
+  if (editando.value?.tabla === item.tabla && editando.value?.id === item.id) editando.value = null
   return store.eliminar(item.tabla, item.id)
 }
 </script>
 
 <template>
   <main class="app">
-    <nav class="dia">
-      <button type="button" aria-label="Día anterior" @click="store.cambiarDia(-1)">‹</button>
-      <h1>{{ etiquetaDia(store.fecha) }}</h1>
-      <button type="button" aria-label="Día siguiente" :disabled="store.esHoy" @click="store.cambiarDia(1)">›</button>
-    </nav>
+    <template v-if="vista === 'hoy'">
+      <nav class="dia">
+        <button type="button" aria-label="Día anterior" @click="store.cambiarDia(-1)">‹</button>
+        <h1>{{ etiquetaDia(store.fecha) }}</h1>
+        <button type="button" aria-label="Día siguiente" :disabled="store.esHoy" @click="store.cambiarDia(1)">›</button>
+      </nav>
 
-    <section class="tarjetas">
-      <TarjetaHabito titulo="Alimentación" :resumen="`${store.progresoComidas.valor} de 4 comidas`"
-        :porcentaje="store.progresoComidas.porcentaje" :cumplida="store.progresoComidas.cumplida"
-        @abrir="abierta = 'comidas'" />
-      <TarjetaHabito titulo="Agua" :resumen="`${store.progresoAgua.valor} de 2000 ml`"
-        :porcentaje="store.progresoAgua.porcentaje" :cumplida="store.progresoAgua.cumplida"
-        @abrir="abierta = 'agua'" />
-      <TarjetaHabito titulo="Caminata" :resumen="`${store.progresoCaminata.valor} de 30 min`"
-        :porcentaje="store.progresoCaminata.porcentaje" :cumplida="store.progresoCaminata.cumplida"
-        @abrir="abierta = 'caminata'" />
-      <TarjetaHabito titulo="Piano" :resumen="`${store.progresoPiano.valor} de 30 min`"
-        :porcentaje="store.progresoPiano.porcentaje" :cumplida="store.progresoPiano.cumplida"
-        @abrir="abierta = 'piano'" />
-    </section>
+      <section class="tarjetas">
+        <TarjetaHabito titulo="Alimentación" :resumen="`${store.progresoComidas.valor} de 4 comidas`"
+          :porcentaje="store.progresoComidas.porcentaje" :cumplida="store.progresoComidas.cumplida"
+          @abrir="abrir('comidas')" />
+        <TarjetaHabito titulo="Agua" :resumen="`${store.progresoAgua.valor} de 2000 ml`"
+          :porcentaje="store.progresoAgua.porcentaje" :cumplida="store.progresoAgua.cumplida"
+          @abrir="abrir('agua')" />
+        <TarjetaHabito titulo="Caminata" :resumen="`${store.progresoCaminata.valor} de 30 min`"
+          :porcentaje="store.progresoCaminata.porcentaje" :cumplida="store.progresoCaminata.cumplida"
+          @abrir="abrir('caminata')" />
+        <TarjetaHabito titulo="Piano" :resumen="`${store.progresoPiano.valor} de 30 min`"
+          :porcentaje="store.progresoPiano.porcentaje" :cumplida="store.progresoPiano.cumplida"
+          @abrir="abrir('piano')" />
+      </section>
 
-    <HojaCarga v-if="abierta" :titulo="`${titulos[abierta]} · ${etiquetaDia(store.fecha)}`" @cerrar="abierta = null">
-      <template v-if="abierta === 'comidas'">
-        <div class="pestanas">
-          <button type="button" :class="{ activa: pestana === 'comida' }" @click="pestana = 'comida'">Comida</button>
-          <button type="button" :class="{ activa: pestana === 'extra' }" @click="pestana = 'extra'">Extra</button>
-        </div>
-        <FormComida v-if="pestana === 'comida'" :key="store.fecha" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
-          :sugerencias="store.sugerencias" @guardar="guardar('comidas', $event)" />
-        <FormExtra v-else :key="store.fecha" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
-          :sugerencias="store.sugerencias" @guardar="guardar('extras', $event)" />
-      </template>
-      <FormAgua v-else-if="abierta === 'agua'" :key="store.fecha" :vaso-ml="store.vasoMl"
-        :fecha-hora-inicial="store.fechaHoraPorDefecto()" @guardar="guardar('agua', $event)" />
-      <FormMinutos v-else-if="abierta === 'caminata'" :key="store.fecha" :opciones="TIPOS_CAMINATA"
-        etiqueta-opcion="Dónde caminaste" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
-        @guardar="guardarMinutos('caminatas', $event)" />
-      <FormMinutos v-else :key="store.fecha" :opciones="opcionesPiano" etiqueta-opcion="Qué practicaste"
-        :fecha-hora-inicial="store.fechaHoraPorDefecto()" @guardar="guardarMinutos('piano', $event)" />
-      <ListaRegistros :items="items" @eliminar="eliminar" />
-    </HojaCarga>
+      <HojaCarga v-if="abierta" :titulo="`${titulos[abierta]} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
+        <p v-if="editando" class="edicion">
+          Editando un registro.
+          <button type="button" @click="editando = null">Cancelar edición</button>
+        </p>
+        <template v-if="abierta === 'comidas'">
+          <div v-if="!editando" class="pestanas">
+            <button type="button" :class="{ activa: pestana === 'comida' }" @click="pestana = 'comida'">Comida</button>
+            <button type="button" :class="{ activa: pestana === 'extra' }" @click="pestana = 'extra'">Extra</button>
+          </div>
+          <FormComida v-if="pestana === 'comida'" :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
+            :fecha-hora-inicial="store.fechaHoraPorDefecto()" :sugerencias="store.sugerencias"
+            :registro="editando?.registro ?? null" @guardar="guardar('comidas', $event)" />
+          <FormExtra v-else :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
+            :fecha-hora-inicial="store.fechaHoraPorDefecto()" :sugerencias="store.sugerencias"
+            :registro="editando?.registro ?? null" @guardar="guardar('extras', $event)" />
+        </template>
+        <FormAgua v-else-if="abierta === 'agua'" :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
+          :vaso-ml="store.vasoMl" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
+          :registro="editando?.registro ?? null" @guardar="guardar('agua', $event)" />
+        <FormMinutos v-else-if="abierta === 'caminata'" :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
+          :opciones="TIPOS_CAMINATA" etiqueta-opcion="Dónde caminaste"
+          :fecha-hora-inicial="store.fechaHoraPorDefecto()" :registro="editando?.registro ?? null"
+          @guardar="guardarMinutos('caminatas', $event)" />
+        <FormMinutos v-else :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`" :opciones="opcionesPiano"
+          etiqueta-opcion="Qué practicaste" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
+          :registro="editando?.registro ?? null" @guardar="guardarMinutos('piano', $event)" />
+        <ListaRegistros :items="items" @eliminar="eliminar" @editar="editar" />
+      </HojaCarga>
+    </template>
+
+    <Calendario v-else-if="vista === 'historial'" @elegir="elegirDia" />
+    <Ajustes v-else />
   </main>
+  <TabBar :activa="vista" @cambiar="cambiarVista" />
 </template>
 
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #1e1b2e; color: #f1eefc; }
-.app { padding: calc(env(safe-area-inset-top) + 12px) 16px 24px; max-width: 520px; margin: 0 auto; }
+.app { padding: calc(env(safe-area-inset-top) + 12px) 16px calc(88px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
 .dia { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .dia h1 { margin: 0; font-size: 1.4rem; }
 .dia button { border: 0; background: #2a2640; color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
@@ -117,6 +166,8 @@ body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background:
 .form button { font: inherit; padding: 14px; border: 0; border-radius: 12px; background: #8b7cf6; color: #fff; }
 .form button:disabled { opacity: .4; }
 .form .grande { padding: 18px; font-size: 1.1rem; }
+.edicion { display: flex; justify-content: space-between; align-items: center; background: #3a3566; border-radius: 10px; padding: 8px 12px; margin: 12px 0 0; }
+.edicion button { border: 0; background: none; color: #b4a9ff; font: inherit; }
 .pestanas { display: flex; gap: 8px; margin-top: 12px; }
 .pestanas button { flex: 1; padding: 10px; border: 0; border-radius: 10px; background: #2a2640; color: inherit; font: inherit; }
 .pestanas .activa { background: #8b7cf6; }

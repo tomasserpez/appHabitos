@@ -100,3 +100,23 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Editar registros existentes (por ahora solo se pueden eliminar); entra con el historial de la fase 3.
   - Fase 3: historial y calendario.
   - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
+
+---
+
+## Iteración 6 — 2026-12-14 — Fase 3: historial, edición y ajustes
+
+- **Rama:** `feature/fase-3-historial` (desde `develop`, que ya incluye las fases 1 y 2)
+- **Qué se hizo:** se mergeó la fase 2 a `develop`. En la fase 3 se agregó una barra inferior con pestañas (Hoy, Historial, Ajustes), un calendario mensual que colorea cada día según cuántas de las 4 metas se cumplieron y abre ese día al tocarlo, la edición de registros al tocarlos en la lista (incluida la fecha y la hora), y una pantalla de Ajustes para el tamaño del vaso y la pieza de piano actual.
+- **Decisiones tomadas (y quién las tomó):**
+  - Calendario mensual, edición tocando el registro, pantalla de Ajustes en esta fase y barra inferior con pestañas (usuario).
+  - La navegación entre vistas se resuelve con un estado simple, sin sumar una librería de rutas (Claude).
+  - El calendario usa 5 tonos: de 0 a 4 metas cumplidas, con el cuarto en verde (Claude; ajustable).
+  - Los días futuros no se pueden abrir en el calendario (Claude).
+  - Al editar una comida o un extra se oculta la pestaña para cambiar de tipo (Claude).
+- **Archivos creados/modificados:** `src/components/` (`TabBar.vue`, `Calendario.vue`, `Ajustes.vue`; formularios y lista con modo edición), `src/utils/` (`calendario.js`, `resumen.js`), `src/stores/registro.js` (actualizar y resumen del mes), `src/db/repositorio.js` (consulta por rango), `src/App.vue` y los tests correspondientes.
+- **Tests y coverage:** 70 tests en 12 archivos, todos pasan. Coverage: 97% sentencias, 96% ramas, 96% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión en el navegador (ancho de iPhone):** se probaron el calendario, abrir un día anterior, la edición de un registro de agua y la pantalla de Ajustes. Se encontró y corrigió un fallo: la barra inferior tapaba el final de la hoja de carga y la lista de registros. Falta probar en un iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
+  - Íconos de la PWA.
+  - Fase 5: exportación (PDF y Excel), backup y recordatorio cada 7 días.

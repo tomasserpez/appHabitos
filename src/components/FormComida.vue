@@ -4,19 +4,21 @@ import { COMIDAS } from '../utils/metas.js'
 
 const props = defineProps({
   fechaHoraInicial: { type: String, required: true },
-  sugerencias: { type: Array, default: () => [] }
+  sugerencias: { type: Array, default: () => [] },
+  /** Registro a editar; si no viene, el formulario es de alta. */
+  registro: { type: Object, default: null }
 })
 const emit = defineEmits(['guardar'])
 
-const tipo = ref(COMIDAS[0])
-const descripcion = ref('')
-const fechaHora = ref(props.fechaHoraInicial)
+const tipo = ref(props.registro?.tipo ?? COMIDAS[0])
+const descripcion = ref(props.registro?.descripcion ?? '')
+const fechaHora = ref(props.registro?.fechaHora ?? props.fechaHoraInicial)
 const valido = computed(() => descripcion.value.trim().length > 0)
 
 function guardar() {
   if (!valido.value) return
   emit('guardar', { tipo: tipo.value, descripcion: descripcion.value.trim(), fechaHora: fechaHora.value })
-  descripcion.value = ''
+  if (!props.registro) descripcion.value = ''
 }
 </script>
 
@@ -36,6 +38,6 @@ function guardar() {
     <label>Fecha y hora
       <input v-model="fechaHora" type="datetime-local" />
     </label>
-    <button type="submit" :disabled="!valido">Guardar comida</button>
+    <button type="submit" :disabled="!valido">{{ registro ? 'Guardar cambios' : 'Guardar comida' }}</button>
   </form>
 </template>

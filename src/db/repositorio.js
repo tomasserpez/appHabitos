@@ -15,6 +15,10 @@ export function crearRepositorio(db, tabla) {
     listarPorFecha(fecha) {
       return db[tabla].where('fecha').equals(fecha).sortBy('fechaHora')
     },
+    /** Lista los registros entre dos días (AAAA-MM-DD), ambos incluidos. */
+    listarEntre(desde, hasta) {
+      return db[tabla].where('fecha').between(desde, hasta, true, true).toArray()
+    },
     /** Lista todos los registros. */
     listarTodos() {
       return db[tabla].toArray()

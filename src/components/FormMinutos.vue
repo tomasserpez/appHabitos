@@ -5,14 +5,16 @@ import { formatoCronometro, segundosAMinutos } from '../utils/cronometro.js'
 const props = defineProps({
   opciones: { type: Array, required: true },
   etiquetaOpcion: { type: String, default: 'Tipo' },
-  fechaHoraInicial: { type: String, required: true }
+  fechaHoraInicial: { type: String, required: true },
+  /** Registro a editar; si no viene, el formulario es de alta. */
+  registro: { type: Object, default: null }
 })
 const emit = defineEmits(['guardar'])
 
 const ATAJOS = [10, 15, 30]
-const opcion = ref(props.opciones[0].valor)
-const minutos = ref(null)
-const fechaHora = ref(props.fechaHoraInicial)
+const opcion = ref(props.registro?.tipo ?? props.registro?.bloque ?? props.opciones[0].valor)
+const minutos = ref(props.registro?.minutos ?? null)
+const fechaHora = ref(props.registro?.fechaHora ?? props.fechaHoraInicial)
 const valido = computed(() => Number(minutos.value) > 0)
 
 // El cronómetro mide con la hora real (no cuenta ticks), así sigue bien
@@ -41,7 +43,7 @@ onBeforeUnmount(() => clearInterval(timer))
 function guardar() {
   if (!valido.value) return
   emit('guardar', { minutos: Number(minutos.value), opcion: opcion.value, fechaHora: fechaHora.value })
-  minutos.value = null
+  if (!props.registro) minutos.value = null
 }
 </script>
 
@@ -66,7 +68,7 @@ function guardar() {
     <label>Fecha y hora
       <input v-model="fechaHora" type="datetime-local" />
     </label>
-    <button type="submit" :disabled="!valido">Guardar</button>
+    <button type="submit" :disabled="!valido">{{ registro ? 'Guardar cambios' : 'Guardar' }}</button>
   </form>
 </template>
 

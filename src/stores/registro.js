@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { db } from '../db/database.js'
 import { crearRepositorio } from '../db/repositorio.js'
+import { rangoMes } from '../utils/calendario.js'
+import { resumenPorDia } from '../utils/resumen.js'
 import {
   aInputLocal, combinarConHoraActual, hoyISO, sumarDias
 } from '../utils/fecha.js'
@@ -26,6 +28,7 @@ export function crearStoreRegistro(base = db) {
     const sugerencias = ref([])
     const vasoMl = ref(VASO_POR_DEFECTO_ML)
     const piezaActual = ref(PIEZA_POR_DEFECTO)
+    const resumenMes = ref({})
 
     const esHoy = computed(() => fecha.value === hoyISO())
     const progresoComidas = computed(() =>
@@ -82,6 +85,20 @@ export function crearStoreRegistro(base = db) {
       await cargar()
     }
 
+    /** Modifica un registro existente (puede cambiar de día si se edita la fecha). */
+    async function actualizar(tabla, id, cambios) {
+      await repos[tabla].actualizar(id, cambios)
+      if (tabla === 'comidas' || tabla === 'extras') await cargarSugerencias()
+      await cargar()
+    }
+
+    /** Carga el resumen por día de un mes para el calendario. */
+    async function cargarResumenMes(anio, mes) {
+      const { desde, hasta } = rangoMes(anio, mes)
+      const listas = await Promise.all(TABLAS.map((t) => repos[t].listarEntre(desde, hasta)))
+      resumenMes.value = resumenPorDia(Object.fromEntries(TABLAS.map((t, i) => [t, listas[i]])))
+    }
+
     async function eliminar(tabla, id) {
       await repos[tabla].eliminar(id)
       await cargar()
@@ -93,9 +110,9 @@ export function crearStoreRegistro(base = db) {
     }
 
     return {
-      fecha, registros, sugerencias, vasoMl, piezaActual, esHoy,
+      fecha, registros, sugerencias, vasoMl, piezaActual, resumenMes, esHoy,
       progresoComidas, progresoAgua, progresoCaminata, progresoPiano,
-      fechaHoraPorDefecto, iniciar, cargar, irAFecha, cambiarDia, agregar, eliminar, guardarConfig
+      fechaHoraPorDefecto, iniciar, cargar, irAFecha, cambiarDia, agregar, actualizar, eliminar, cargarResumenMes, guardarConfig
     }
   })
 }

@@ -7,6 +7,7 @@ import FormComida from './FormComida.vue'
 import FormExtra from './FormExtra.vue'
 import FormAgua from './FormAgua.vue'
 import FormMinutos from './FormMinutos.vue'
+import TabBar from './TabBar.vue'
 
 const FH = '2026-01-05T10:00'
 afterEach(() => vi.useRealTimers())
@@ -40,8 +41,10 @@ describe('ListaRegistros', () => {
     expect(mount(ListaRegistros, { props: { items: [] } }).text()).toContain('Sin registros')
     const item = { id: 1, tabla: 'agua', hora: '10:00', texto: '500 ml' }
     const w = mount(ListaRegistros, { props: { items: [item] } })
-    await w.find('button').trigger('click')
+    await w.find('button[aria-label^=Eliminar]').trigger('click')
     expect(w.emitted('eliminar')[0]).toEqual([item])
+    await w.find('button[aria-label^=Editar]').trigger('click')
+    expect(w.emitted('editar')[0]).toEqual([item])
   })
 })
 
@@ -111,5 +114,47 @@ describe('FormMinutos', () => {
     expect(w.find('input[type=number]').element.value).toBe('2')
     expect(w.find('.tiempo').text()).toBe('00:00')
     w.unmount()
+  })
+})
+
+describe('formularios en modo edición', () => {
+  const FH2 = '2026-01-04T08:30'
+  it('FormComida precarga y no se vacía al guardar', async () => {
+    const registro = { tipo: 'cena', descripcion: 'pizza', fechaHora: FH2 }
+    const w = mount(FormComida, { props: { fechaHoraInicial: FH, registro } })
+    expect(w.find('input[list]').element.value).toBe('pizza')
+    expect(w.find('button[type=submit]').text()).toBe('Guardar cambios')
+    await w.find('input[list]').setValue('pasta')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('guardar')[0][0]).toEqual({ tipo: 'cena', descripcion: 'pasta', fechaHora: FH2 })
+    expect(w.find('input[list]').element.value).toBe('pasta')
+  })
+  it('FormExtra precarga comida asociada', async () => {
+    const registro = { descripcion: 'flan', comida: 'cena', fechaHora: FH2 }
+    const w = mount(FormExtra, { props: { fechaHoraInicial: FH, registro } })
+    await w.find('form').trigger('submit')
+    expect(w.emitted('guardar')[0][0]).toEqual({ descripcion: 'flan', comida: 'cena', fechaHora: FH2 })
+  })
+  it('FormAgua oculta el botón de vaso y precarga ml', async () => {
+    const w = mount(FormAgua, { props: { vasoMl: 500, fechaHoraInicial: FH, registro: { ml: 330, fechaHora: FH2 } } })
+    expect(w.find('.grande').exists()).toBe(false)
+    await w.find('form').trigger('submit')
+    expect(w.emitted('guardar')[0][0]).toEqual({ ml: 330, fechaHora: FH2 })
+  })
+  it('FormMinutos precarga minutos y opción', async () => {
+    const opciones = [{ valor: 'hanon', texto: 'H' }, { valor: 'pieza', texto: 'P' }]
+    const w = mount(FormMinutos, { props: { opciones, fechaHoraInicial: FH, registro: { bloque: 'pieza', minutos: 25, fechaHora: FH2 } } })
+    await w.find('form').trigger('submit')
+    expect(w.emitted('guardar')[0][0]).toEqual({ minutos: 25, opcion: 'pieza', fechaHora: FH2 })
+  })
+})
+
+describe('TabBar', () => {
+  it('marca la pestaña activa y emite el cambio', async () => {
+    const w = mount(TabBar, { props: { activa: 'hoy' } })
+    const botones = w.findAll('button')
+    expect(botones[0].classes()).toContain('activa')
+    await botones[2].trigger('click')
+    expect(w.emitted('cambiar')[0]).toEqual(['ajustes'])
   })
 })
