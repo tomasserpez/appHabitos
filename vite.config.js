@@ -20,7 +20,12 @@ export default defineConfig({
         start_url: base,
         scope: base,
         theme_color: '#1e1b2e',
-        background_color: '#1e1b2e'
+        background_color: '#1e1b2e',
+        icons: [
+          { src: 'icono-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icono-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
       }
     })
   ],

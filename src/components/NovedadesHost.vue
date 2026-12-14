@@ -70,5 +70,5 @@ h2 { margin: 0 0 4px; font-size: 1.3rem; }
 ul { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .25); font-size: .9rem; }
 .deshacer { flex: none; border: 1px solid var(--borde); background: none; color: var(--acento-claro); border-radius: 10px; padding: 8px 12px; font: inherit; }
-.seguir { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; font: inherit; }
+.seguir { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; font: inherit; }
 </style>

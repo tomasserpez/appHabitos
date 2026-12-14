@@ -48,7 +48,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .texto { margin-top: 36px; font-size: 1.15rem; color: var(--acento-claro); text-align: center; }
 .calmo { text-align: center; padding: 24px; }
 .resumen { font-size: 2rem; margin: 8px 0 20px; }
-.calmo button { padding: 12px 28px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; font: inherit; }
+.calmo button { padding: 12px 28px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; font: inherit; }
 
 @keyframes aparece { from { opacity: 0; } }
 @keyframes gira { to { transform: rotateX(62deg) rotateZ(360deg); } }

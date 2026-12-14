@@ -15,11 +15,11 @@ export const NOMBRES_HABITO = {
 }
 
 export const XP = {
-  carga: 100,
-  hito: 500,
-  rachaBase: 100,
-  rachaPaso: 25,
-  rachaTope: 300,
+  carga: 50,
+  hito: 250,
+  rachaBase: 50,
+  rachaPaso: 12,
+  rachaTope: 150,
   extra: 200
 }
 
@@ -57,7 +57,7 @@ export function posicion(xp) {
 }
 
 /**
- * XP de racha que se suma el día n de una racha: 100, 125, 150... hasta 300.
+ * XP de racha que se suma el día n de una racha: 50, 62, 74... hasta 150.
  * @param {number} dias Día de la racha (1 = primer día).
  * @returns {number}
  */

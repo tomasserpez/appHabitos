@@ -188,7 +188,7 @@ body { margin: 0; font-family: -apple-system, system-ui, sans-serif; color: var(
 .form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; opacity: .95; }
 .form input, .form select { font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--panel); color: inherit; }
-.form button { font: inherit; padding: 14px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; }
+.form button { font: inherit; padding: 14px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; }
 .form button:disabled { opacity: .4; }
 .form .grande { padding: 18px; font-size: 1.1rem; }
 .edicion { display: flex; justify-content: space-between; align-items: center; background: var(--n1); border-radius: 10px; padding: 8px 12px; margin: 12px 0 0; }

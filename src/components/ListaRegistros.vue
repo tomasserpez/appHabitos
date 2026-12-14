@@ -22,6 +22,6 @@ li { display: flex; gap: 10px; align-items: center; background: var(--panel); bo
 .hora { opacity: .6; font-variant-numeric: tabular-nums; }
 .editar { flex: 1; display: flex; gap: 10px; text-align: left; opacity: 1; padding: 0; font: inherit; }
 .texto { flex: 1; }
-button { border: 0; background: none; color: inherit; opacity: .7; padding: 6px; }
+button { border: 0; background: none; color: inherit; opacity: .85; padding: 6px; min-width: 44px; min-height: 44px; }
 .vacio { opacity: .6; margin-top: 16px; }
 </style>
