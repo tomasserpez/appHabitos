@@ -144,3 +144,25 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Íconos de la PWA.
   - Fase 5: exportación (PDF y Excel por rango), backup y restauración con recordatorio cada 7 días.
   - Fase 6: pulido.
+
+---
+
+## Iteración 8 — 2026-12-14 — Fase 5: exportación, backup y recordatorio
+
+- **Rama:** `feature/fase-5-exportacion` (desde `develop`, que ya incluye las fases 1 a 4)
+- **Qué se hizo:** se mergeó la fase 4 a `develop`. En la fase 5 se agregó, dentro de Ajustes, la exportación de alimentación para la nutricionista (PDF con un bloque por día y Excel con dos hojas, "Por día" y "Registros") con atajos de 7, 14 y 30 días y un rango personalizado; el backup completo en un archivo JSON entregado con la hoja de compartir de iOS (con descarga como alternativa); la restauración con pregunta cada vez entre reemplazar todo o combinar; y el cartel de recordatorio en Hoy cuando pasaron 7 días, descartable por hoy, con los días configurables.
+- **Decisiones tomadas (y quién las tomó):**
+  - PDF por día y Excel con dos hojas; rangos 7, 14, 30 días y personalizado; pregunta cada vez al restaurar; `write-excel-file` en lugar de `xlsx`; todo dentro de Ajustes; cartel en Hoy (usuario).
+  - La librería `xlsx` se quitó del proyecto (Claude, por las vulnerabilidades conocidas, según lo hablado).
+  - Combinar compara el contenido de cada registro sin el id, para no duplicar si se importa dos veces (Claude).
+  - Si nunca se hizo un backup, el recordatorio cuenta desde el primer registro; un backup cancelado en la hoja de compartir no cuenta como hecho (Claude).
+  - El backup no incluye la fecha del último backup ni el descarte del aviso, y al reemplazar se conservan esos dos valores del teléfono (Claude).
+  - El rango máximo de exportación es de un año y los días sin registros aparecen igual en el PDF y en la hoja "Por día", para que se vean los huecos (Claude).
+- **Archivos creados/modificados:** `src/export/` (`datos.js`, `pdf.js`, `excel.js`, `compartir.js`, `backup.js`, `recordatorio.js`), `src/stores/datos.js`, `src/components/` (`SeccionExportar`, `SeccionBackup`, `CartelBackup`, `Ajustes`), `src/utils/fecha.js`, `src/App.vue`, `package.json` y los tests correspondientes.
+- **Error encontrado y corregido:** al restaurar, IndexedDB no puede clonar los proxies reactivos de Vue ("DataCloneError"). Lo detectó un test; se corrigió guardando el backup leído en un `shallowRef`.
+- **Tests y coverage:** 171 tests en 20 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión:** en el navegador (ancho de iPhone) se vieron el cartel de recordatorio, el botón "Ir al backup" y las secciones de Ajustes. Se generaron un PDF y un Excel de muestra: el PDF se vio renderizado (tildes correctas, días sin registro en gris, extras en negrita) y el Excel se revisó por su contenido interno. No se probó la hoja de compartir de iOS, ni abrir el archivo en Excel o Numbers, ni restaurar un backup real en el iPhone. En el navegador del panel no se pulsaron los botones de exportar y backup para no descargar archivos.
+- **Pendientes / próximos pasos:**
+  - Probar en un iPhone real: compartir PDF, Excel y backup hacia Archivos, y restaurar.
+  - Íconos de la PWA.
+  - Fase 6: pulido, revisión del balance de XP y prueba de batería con el fondo animado.

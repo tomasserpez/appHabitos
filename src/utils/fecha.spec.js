@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   hoyISO, aInputLocal, fechaDe, horaDe, aDate, sumarDias,
-  combinarConHoraActual, etiquetaDia
+  combinarConHoraActual, etiquetaDia, diasEntre, etiquetaLarga
 } from './fecha.js'
 
 describe('fecha', () => {
@@ -33,5 +33,17 @@ describe('fecha', () => {
     expect(etiquetaDia('2026-01-10', ahora)).toBe('Hoy')
     expect(etiquetaDia('2026-01-09', ahora)).toBe('Ayer')
     expect(etiquetaDia('2026-01-05', ahora)).toMatch(/5/)
+  })
+})
+
+describe('fecha: diferencias y etiquetas largas', () => {
+  it('diasEntre cuenta días, también entre meses y años', () => {
+    expect(diasEntre('2026-01-05', '2026-01-12')).toBe(7)
+    expect(diasEntre('2025-12-30', '2026-01-02')).toBe(3)
+    expect(diasEntre('2026-01-05', '2026-01-05')).toBe(0)
+    expect(diasEntre('2026-01-12', '2026-01-05')).toBe(-7)
+  })
+  it('etiquetaLarga incluye día de la semana y mes', () => {
+    expect(etiquetaLarga('2026-12-14')).toMatch(/lunes.*14.*diciembre.*2026/)
   })
 })
