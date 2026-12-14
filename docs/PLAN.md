@@ -83,6 +83,7 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 - **Evento permitido (comida libre):** se puede gastar un token de forma planificada, aunque ese día se haya cargado todo, por ejemplo para ir a un bar o a un asado. Cubre los extras de ese día (no restan XP) y mantiene la racha de alimentación aunque no se cumpla la meta de comidas. Es el mismo premio que la "comida libre" y cuesta 3 tokens (decidido por el usuario).
 - **Límite de uso del evento permitido (decidido por el usuario):** el límite es sobre todo para alimentación, para evitar farmear tokens y abusar de ellos. Se aplica solo un descanso de 7 días: no se puede usar otro evento permitido hasta pasados 7 días desde el último uso. El escudo de racha y el día libre no tienen límite propio, solo el costo en tokens.
 - **Costos de premios (aprobados):** evento permitido 3 tokens, escudo de racha 4 tokens, día libre 7 tokens.
+- **Animación de racha perdida (pedido del usuario, se implementa en la fase 4):** cuando se pierde una racha, un agujero negro "absorbe" el número de la racha y lo deja en cero. Por definir: en qué momento se dispara (por ejemplo al abrir la app tras el día fallado), si aplica a cada categoría por separado, y cómo se comporta si un escudo de racha protege la racha.
 
 ## Pendientes de definir
 
