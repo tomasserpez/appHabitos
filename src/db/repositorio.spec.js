@@ -28,6 +28,13 @@ describe('repositorio', () => {
     await repo.actualizar(id, { ml: 750 })
     expect((await repo.listarPorFecha('2026-01-07'))[0].ml).toBe(750)
   })
+  it('lista entre dos fechas incluyendo los extremos', async () => {
+    for (const f of ['2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07']) {
+      await repo.agregar({ ml: 1, fechaHora: `${f}T08:00` })
+    }
+    const r = await repo.listarEntre('2026-01-05', '2026-01-06')
+    expect(r.map((x) => x.fecha).sort()).toEqual(['2026-01-05', '2026-01-06'])
+  })
   it('elimina', async () => {
     const id = await repo.agregar({ ml: 500, fechaHora: '2026-01-05T08:00' })
     await repo.eliminar(id)

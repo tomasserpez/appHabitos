@@ -63,6 +63,27 @@ describe('store registro', () => {
     await store.irAFecha(ayer)
     expect(store.registros.agua).toHaveLength(1)
   })
+  it('actualiza un registro, incluso moviéndolo de día', async () => {
+    await store.agregar('agua', { ml: 500, fechaHora: ahora() })
+    const id = store.registros.agua[0].id
+    await store.actualizar('agua', id, { ml: 750 })
+    expect(store.registros.agua[0].ml).toBe(750)
+    await store.actualizar('agua', id, { fechaHora: `${sumarDias(hoyISO(), -1)}T09:00` })
+    expect(store.registros.agua).toHaveLength(0)
+  })
+  it('actualizar una comida refresca las sugerencias', async () => {
+    await store.agregar('comidas', { tipo: 'cena', descripcion: 'pizza', fechaHora: ahora() })
+    await store.actualizar('comidas', store.registros.comidas[0].id, { descripcion: 'pasta' })
+    expect(store.sugerencias).toEqual(['pasta'])
+  })
+  it('carga el resumen del mes para el calendario', async () => {
+    const [y, m] = hoyISO().split('-').map(Number)
+    for (let i = 0; i < 4; i++) await store.agregar('agua', { ml: 500, fechaHora: ahora() })
+    await store.cargarResumenMes(y, m)
+    expect(store.resumenMes[hoyISO()]).toMatchObject({ aguaMl: 2000, cumplidas: 1 })
+    await store.cargarResumenMes(y - 1, m)
+    expect(store.resumenMes).toEqual({})
+  })
   it('elimina registros', async () => {
     await store.agregar('agua', { ml: 500, fechaHora: ahora() })
     await store.eliminar('agua', store.registros.agua[0].id)
