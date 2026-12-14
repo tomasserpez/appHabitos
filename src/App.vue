@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRegistroStore } from './stores/registro.js'
 import { useJuegoStore } from './stores/juego.js'
+import { useDatosStore } from './stores/datos.js'
 import { etiquetaDia } from './utils/fecha.js'
 import { TIPOS_CAMINATA } from './utils/metas.js'
 import { formatearRegistro } from './utils/registros.js'
@@ -20,9 +21,11 @@ import BarraNivel from './components/BarraNivel.vue'
 import EspacioFondo from './components/EspacioFondo.vue'
 import CelebracionHost from './components/CelebracionHost.vue'
 import NovedadesHost from './components/NovedadesHost.vue'
+import CartelBackup from './components/CartelBackup.vue'
 
 const store = useRegistroStore()
 const juego = useJuegoStore()
+const respaldo = useDatosStore()
 const abierta = ref(null) // 'comidas' | 'agua' | 'caminata' | 'piano'
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
 const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'ajustes'
@@ -31,6 +34,7 @@ const editando = ref(null) // item de la lista que se está editando
 onMounted(async () => {
   await store.iniciar()
   await juego.iniciar()
+  await respaldo.iniciar()
 })
 
 const opcionesPiano = computed(() => [
@@ -107,6 +111,7 @@ async function eliminar(item) {
   <EspacioFondo :activo="store.efectos" />
   <main class="app">
     <template v-if="vista === 'hoy'">
+      <CartelBackup @ir="cambiarVista('ajustes')" />
       <BarraNivel />
       <nav class="dia">
         <button type="button" aria-label="Día anterior" @click="store.cambiarDia(-1)">‹</button>

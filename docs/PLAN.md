@@ -103,6 +103,15 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 - **Cosmos con nebulosas, mucho movimiento, junto con la gamificación (decidido por el usuario):** fondos oscuros con degradados violeta, azul y rosa, estrellas y brillos, con movimiento permanente.
 - **Modo tranquilo (pedido del usuario):** un interruptor para apagar los efectos y pasar a algo más calmo, por ejemplo con poca batería. Con los efectos apagados el fondo queda quieto, sin animaciones, y las celebraciones y el agujero negro se reemplazan por avisos simples sin movimiento. Se guarda como ajuste.
 
+### Decisiones de la fase 5 (usuario)
+
+- **Exportación:** PDF por día (cada día con sus 4 comidas, la hora de cada una y los extras con su comida asociada). El Excel tiene dos hojas: una por día y otra con todos los registros. Solo alimentación.
+- **Rangos:** atajos de los últimos 7, 14 y 30 días (contando hasta hoy) y un selector personalizado desde/hasta.
+- **Excel:** librería `write-excel-file`, en lugar de `xlsx`, que tiene vulnerabilidades conocidas en npm.
+- **Restaurar un backup:** pregunta cada vez si reemplazar todo o combinar.
+- **Ubicación:** dentro de Ajustes, con secciones (preferencias, exportar para la nutricionista, backup). La app sigue con 4 pestañas.
+- **Recordatorio de backup:** cartel discreto en la pantalla Hoy cuando pasaron 7 días, con un botón que lleva al backup, y se puede descartar por hoy.
+
 ## Pendientes de definir
 
 - XP por cada acción, bonos por metas y rachas.

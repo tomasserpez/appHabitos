@@ -89,3 +89,22 @@ export function etiquetaDia(fecha, ahora = new Date()) {
     .toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
     .replace(/\./g, '')
 }
+
+/**
+ * Cantidad de días entre dos fechas AAAA-MM-DD (hasta - desde).
+ * @param {string} desde
+ * @param {string} hasta
+ * @returns {number}
+ */
+export function diasEntre(desde, hasta) {
+  return Math.round((aDate(hasta) - aDate(desde)) / 86400000)
+}
+
+/**
+ * Etiqueta larga de un día, por ejemplo "lunes, 14 de diciembre de 2026".
+ * @param {string} fecha AAAA-MM-DD
+ * @returns {string}
+ */
+export function etiquetaLarga(fecha) {
+  return aDate(fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+}
