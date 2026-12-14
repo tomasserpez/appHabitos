@@ -4,7 +4,7 @@ App web (PWA) personal para llevar hábitos diarios con gamificación tipo RPG. 
 
 ## Estado
 
-En etapa de planificación. Todavía no hay código. Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
+Fases 1 a 6 hechas: registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
 
 ## Hábitos
 
@@ -19,7 +19,21 @@ Vue 3, Vite, PWA, IndexedDB. Hosting en GitHub Pages. Detalle completo en `CLAUD
 
 ## Instalación, ejecución y tests
 
-Se completará en la fase 1, cuando exista el proyecto. Requisito del proyecto: tests unitarios con coverage mínimo del 70%.
+Requiere Node.js 22 o superior.
+
+```bash
+npm install            # instala dependencias
+npm run dev            # servidor de desarrollo
+npm test               # tests unitarios
+npm run test:coverage  # tests con coverage (falla si baja del 70%)
+npm run build          # build de producción en dist/
+```
+
+Los tests están junto al código, como `*.spec.js`. El umbral de coverage (70% en líneas, funciones, ramas y sentencias) está en `vite.config.js`.
+
+## Despliegue
+
+Lo hace `.github/workflows/deploy.yml` al subir cambios a `main`. Antes de la primera vez hay que crear el repositorio en GitHub y elegir Settings > Pages > Source = "GitHub Actions". La ruta base se toma del nombre del repositorio mediante `VITE_BASE`.
 
 ## Flujo de ramas
 

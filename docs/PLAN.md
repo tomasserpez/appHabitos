@@ -62,9 +62,9 @@ Ayudar a construir mejores hábitos diarios con una app simple, de poco ruido vi
 
 Valores dados por el usuario, marcados como estimativos y sujetos a balanceo:
 
-- **Carga:** cada entrada registrada suma 100 XP.
-- **Hito completado (meta diaria de una categoría):** suma 500 XP.
-- **Racha por categoría:** 100 XP el primer día, más 25 XP por cada día consecutivo, hasta un tope de 300 XP.
+- **Carga:** cada entrada registrada suma 50 XP.
+- **Hito completado (meta diaria de una categoría):** suma 250 XP.
+- **Racha por categoría:** 50 XP el primer día, más 12 XP por cada día consecutivo, hasta un tope de 150 XP.
 - **Extra (golosina u otro):** resta 70 XP.
 - **Niveles:** del 1 al 100, cada nivel pide 1000 XP. Al llegar al nivel 100 hay un "reset" que suma 1 a un contador de resets.
 - **Categorías:** cada 5 resets se sube de categoría, con nombres de piedras y metales de menor a mayor valor (ejemplo del usuario: hierro, cobre, bronce, plata, oro, diamante, esmeralda, rubí). Cada categoría suma un bonus semanal de 300 XP.
@@ -75,14 +75,43 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 ### Ajustes de balance decididos por el usuario
 
 - **Racha:** una por categoría (comidas, agua, caminata, piano). Se suma solo los días que se cumple la meta de esa categoría.
-- **Límite de XP por carga:** cada categoría da XP de carga hasta un máximo de cargas por día, para evitar farmear. El hito sigue dando 500 XP. Máximos de cargas con XP por día (aprobados): 4 en comidas, 4 en agua, 1 en caminata y 2 en piano.
+- **Límite de XP por carga:** cada categoría da XP de carga hasta un máximo de cargas por día, para evitar farmear. El hito da 250 XP. Máximos de cargas con XP por día (aprobados): 4 en comidas, 4 en agua, 1 en caminata y 2 en piano.
 - **Extra:** resta 200 XP (reemplaza los 70 XP provisionales). Nunca baja de nivel, solo el XP del nivel actual.
+- **Rebalanceo de la fase 6 (usuario):** con los valores originales un día perfecto daba hasta 4300 XP (~4 niveles). Se pidió un máximo de unos 2 niveles por día y se eligió escalar a la mitad: carga 50, hito 250, racha 50 (+12 por día, tope 150). Un día perfecto da como máximo unos 1950 XP antes del bonus por categoría. Los extras siguen restando 200 XP.
 - **Bonus por categoría:** en porcentaje de XP (reemplaza los 300 XP fijos semanales). Porcentaje aprobado: +5% de XP por cada categoría alcanzada.
 - **Escudo de racha:** un token protege la racha de una categoría si se falla un día.
 - **Tokens:** 1 por día perfecto (las 4 metas), +3 por semana perfecta, +5 por cada reset de nivel.
 - **Evento permitido (comida libre):** se puede gastar un token de forma planificada, aunque ese día se haya cargado todo, por ejemplo para ir a un bar o a un asado. Cubre los extras de ese día (no restan XP) y mantiene la racha de alimentación aunque no se cumpla la meta de comidas. Es el mismo premio que la "comida libre" y cuesta 3 tokens (decidido por el usuario).
 - **Límite de uso del evento permitido (decidido por el usuario):** el límite es sobre todo para alimentación, para evitar farmear tokens y abusar de ellos. Se aplica solo un descanso de 7 días: no se puede usar otro evento permitido hasta pasados 7 días desde el último uso. El escudo de racha y el día libre no tienen límite propio, solo el costo en tokens.
 - **Costos de premios (aprobados):** evento permitido 3 tokens, escudo de racha 4 tokens, día libre 7 tokens.
+- **Animación de racha perdida (pedido del usuario, se implementa en la fase 4):** cuando se pierde una racha, un agujero negro "absorbe" el número de la racha y lo deja en cero. Por definir: en qué momento se dispara (por ejemplo al abrir la app tras el día fallado), si aplica a cada categoría por separado, y cómo se comporta si un escudo de racha protege la racha.
+
+### Reglas de la fase 4 decididas por el usuario
+
+- **Cálculo del XP:** se recalcula siempre a partir de los registros. Si se edita o borra un registro, el XP se ajusta solo, y cargar un día anterior también suma.
+- **Semana perfecta:** semana calendario de lunes a domingo con las 4 metas cumplidas los 7 días. El premio de +3 tokens se da al terminar el domingo.
+- **Día libre (7 tokens):** congela todas las rachas ese día. No hay que cumplir metas y no se pierde ninguna racha, pero tampoco se suma XP de metas.
+- **Bonus por categoría:** +5% por categoría sobre todo el XP ganado (hierro +0%, cobre +5%, bronce +10%, y así hasta rubí +35%).
+- **Categorías, de menor a mayor:** Hierro, Cobre, Bronce, Plata, Oro, Diamante, Esmeralda, Rubí. Se sube de categoría cada 5 resets.
+- **Escudo de racha:** automático, pero con aviso para que el usuario pueda decidir. Si no hace nada, se aplica solo. La forma del aviso está por definir (ver bitácora).
+- **Animaciones:** al sumar XP, al cumplir la meta del día, al subir de nivel, al hacer reset y al cambiar de categoría, además del agujero negro al perder una racha.
+- **Pantallas:** barra compacta de nivel y XP arriba en Hoy, y una cuarta pestaña "Perfil" con el detalle, rachas, tokens y premios.
+
+- **Aviso del escudo (decidido):** al abrir la app, si un día falló y hay tokens, el escudo ya se aplicó y se muestra un aviso con un botón "Deshacer" para dejar perder la racha. Si no se hace nada, queda aplicado. No hay notificaciones push, porque exigirían un servicio externo.
+- **Agujero negro (decidido):** se muestra la primera vez que se abre la app después del día fallado, una sola vez por racha perdida, y el número queda en cero.
+- **Temática espacial (pedido del usuario):** la app debe tener una temática espacial, con más "onda" y efectos de espacio (animaciones y similares), porque el diseño actual le resulta sobrio. Esto se debe equilibrar con el requisito original de poco ruido visual y facilidad de uso. Detalle por definir (ver bitácora).
+
+- **Cosmos con nebulosas, mucho movimiento, junto con la gamificación (decidido por el usuario):** fondos oscuros con degradados violeta, azul y rosa, estrellas y brillos, con movimiento permanente.
+- **Modo tranquilo (pedido del usuario):** un interruptor para apagar los efectos y pasar a algo más calmo, por ejemplo con poca batería. Con los efectos apagados el fondo queda quieto, sin animaciones, y las celebraciones y el agujero negro se reemplazan por avisos simples sin movimiento. Se guarda como ajuste.
+
+### Decisiones de la fase 5 (usuario)
+
+- **Exportación:** PDF por día (cada día con sus 4 comidas, la hora de cada una y los extras con su comida asociada). El Excel tiene dos hojas: una por día y otra con todos los registros. Solo alimentación.
+- **Rangos:** atajos de los últimos 7, 14 y 30 días (contando hasta hoy) y un selector personalizado desde/hasta.
+- **Excel:** librería `write-excel-file`, en lugar de `xlsx`, que tiene vulnerabilidades conocidas en npm.
+- **Restaurar un backup:** pregunta cada vez si reemplazar todo o combinar.
+- **Ubicación:** dentro de Ajustes, con secciones (preferencias, exportar para la nutricionista, backup). La app sigue con 4 pestañas.
+- **Recordatorio de backup:** cartel discreto en la pantalla Hoy cuando pasaron 7 días, con un botón que lleva al backup, y se puede descartar por hoy.
 
 ## Pendientes de definir
 

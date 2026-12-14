@@ -56,3 +56,132 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Límite de uso (usuario):** el evento permitido no puede usarse todos los días. Se eligió combinar máximo por semana y descanso entre usos, con 1 por semana y 7 días. Nota de Claude: 1 por semana calendario y 7 días de descanso se solapan, porque el descanso de 7 días ya impide más de un uso en cualquier período de 7 días. Resolución del usuario: solo descanso de 7 días para el evento permitido, y sin límite propio para el escudo de racha ni el día libre.
 - **Aprobado por el usuario:** máximos de cargas con XP por día (comidas 4, agua 4, caminata 1, piano 2), bonus de +5% por categoría y costos de premios (evento permitido 3, escudo de racha 4, día libre 7 tokens).
 - **Pendientes / próximos pasos:** nombres de las categorías de nivel (el usuario dio una lista de ejemplo), confirmar Git (`main` y `develop`) y las librerías (Vitest, Vue Test Utils, Pinia, Dexie, jsPDF, SheetJS), y arrancar la fase 1.
+
+---
+
+## Iteración 4 — 2026-12-14 — Fase 1: esqueleto del proyecto
+
+- **Rama:** `feature/fase-1-esqueleto` (desde `develop`)
+- **Qué se hizo:** se inicializó Git con `main` y `develop` y un primer commit con la documentación. Se creó el proyecto Vue 3 + Vite con plugin PWA, Pinia, Dexie, jsPDF, SheetJS, Vitest, Vue Test Utils y fake-indexeddb. Se configuró coverage con umbral del 70% y un workflow de GitHub Actions para desplegar en GitHub Pages. Se escribieron una pantalla mínima, una utilidad de fecha y la base Dexie con tests.
+- **Decisiones tomadas (y quién las tomó):**
+  - Git con `main` y `develop`, y librerías de la fase 1 (usuario).
+  - La ruta base de la PWA se toma de la variable `VITE_BASE`, que el workflow completa con el nombre del repositorio (Claude, para no asumir el nombre del repo).
+  - Nombres de las categorías de nivel: queda la lista de ejemplo del usuario, sin confirmar.
+- **Archivos creados/modificados:** `package.json`, `vite.config.js`, `index.html`, `.gitignore`, `src/` (`main.js`, `App.vue`, `utils/fecha.js`, `db/database.js` y sus tests), `.github/workflows/deploy.yml`, `README.md`.
+- **Tests y coverage:** 4 tests en 3 archivos, todos pasan. Coverage 100% (umbral 70%). El build de producción genera el service worker.
+- **Pendientes / próximos pasos:**
+  - Íconos de la PWA (aún no hay; sin ellos el ícono de la pantalla de inicio será genérico).
+  - La librería `xlsx` de npm (0.18.5) tiene vulnerabilidades conocidas y no se actualiza en npm; se usará solo para escribir archivos propios. Evaluar la versión del sitio de SheetJS u otra librería antes de la fase 5.
+  - Crear el repositorio en GitHub y activar Pages.
+  - Fase 2: registro de alimentación, agua, caminata y piano.
+
+---
+
+## Iteración 5 — 2026-12-14 — Fase 2: registro de hábitos
+
+- **Rama:** `feature/fase-2-registro` (desde `develop`, que ya incluye la fase 1)
+- **Qué se hizo:** se mergeó la fase 1 a `develop` (commit de merge). En la fase 2 se implementó el registro de alimentación (comidas con autocompletado y extras), agua (vasos y ml libres), caminata y piano (con cronómetro o minutos), con navegación por día para cargar días anteriores y fecha y hora editables en cada entrada. Se agregó la base con las tablas de hábitos, un repositorio genérico, el store de Pinia, utilidades de fecha, metas, cronómetro y formato de registros, y los componentes de la pantalla "Hoy".
+- **Decisiones tomadas (y quién las tomó):**
+  - Vaso por defecto de 500 ml, configurable en la base (usuario).
+  - Minutos de caminata y piano con cronómetro o escritos a mano (usuario).
+  - Pantalla "Hoy" con cuatro tarjetas (usuario).
+  - Extra con descripción, fecha, hora y comida asociada (usuario).
+  - Al cargar un día anterior, la hora por defecto es la hora actual en ese día, editable (Claude; confirmar).
+  - El cronómetro mide con la hora real y no con ticks, para que siga correcto si iOS pausa la pantalla (Claude).
+  - Borrar un registro pide confirmación (Claude).
+  - La pieza de piano actual ("Clair de Lune", dicha por el usuario) se guarda como ajuste y cada sesión de pieza registra su nombre.
+- **Pedido nuevo del usuario:** animación de agujero negro que absorbe el número de la racha perdida y lo deja en cero. Se anotó en `docs/PLAN.md` para la fase 4, con los detalles por definir.
+- **Archivos creados/modificados:** `src/db/` (`database.js`, `repositorio.js`), `src/stores/registro.js`, `src/utils/` (`fecha.js`, `metas.js`, `cronometro.js`, `registros.js`), `src/components/` (tarjeta, hoja de carga, lista y cinco formularios), `src/App.vue` y los tests `*.spec.js` correspondientes. `docs/PLAN.md` y `docs/BITACORA.md` actualizados.
+- **Tests y coverage:** 47 tests en 9 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 97% líneas (umbral 70%). El build de producción funciona.
+- **No verificado:** la app todavía no se probó a mano en un navegador ni en el iPhone; solo con tests automáticos y build.
+- **Pendientes / próximos pasos:**
+  - Probar la pantalla en el navegador y en el iPhone, y ajustar el diseño.
+  - Pantalla de ajustes para cambiar tamaño del vaso y pieza actual (hoy solo existen en la base).
+  - Editar registros existentes (por ahora solo se pueden eliminar); entra con el historial de la fase 3.
+  - Fase 3: historial y calendario.
+  - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
+
+---
+
+## Iteración 6 — 2026-12-14 — Fase 3: historial, edición y ajustes
+
+- **Rama:** `feature/fase-3-historial` (desde `develop`, que ya incluye las fases 1 y 2)
+- **Qué se hizo:** se mergeó la fase 2 a `develop`. En la fase 3 se agregó una barra inferior con pestañas (Hoy, Historial, Ajustes), un calendario mensual que colorea cada día según cuántas de las 4 metas se cumplieron y abre ese día al tocarlo, la edición de registros al tocarlos en la lista (incluida la fecha y la hora), y una pantalla de Ajustes para el tamaño del vaso y la pieza de piano actual.
+- **Decisiones tomadas (y quién las tomó):**
+  - Calendario mensual, edición tocando el registro, pantalla de Ajustes en esta fase y barra inferior con pestañas (usuario).
+  - La navegación entre vistas se resuelve con un estado simple, sin sumar una librería de rutas (Claude).
+  - El calendario usa 5 tonos: de 0 a 4 metas cumplidas, con el cuarto en verde (Claude; ajustable).
+  - Los días futuros no se pueden abrir en el calendario (Claude).
+  - Al editar una comida o un extra se oculta la pestaña para cambiar de tipo (Claude).
+- **Archivos creados/modificados:** `src/components/` (`TabBar.vue`, `Calendario.vue`, `Ajustes.vue`; formularios y lista con modo edición), `src/utils/` (`calendario.js`, `resumen.js`), `src/stores/registro.js` (actualizar y resumen del mes), `src/db/repositorio.js` (consulta por rango), `src/App.vue` y los tests correspondientes.
+- **Tests y coverage:** 70 tests en 12 archivos, todos pasan. Coverage: 97% sentencias, 96% ramas, 96% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión en el navegador (ancho de iPhone):** se probaron el calendario, abrir un día anterior, la edición de un registro de agua y la pantalla de Ajustes. Se encontró y corrigió un fallo: la barra inferior tapaba el final de la hoja de carga y la lista de registros. Falta probar en un iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
+  - Íconos de la PWA.
+  - Fase 5: exportación (PDF y Excel), backup y recordatorio cada 7 días.
+
+---
+
+## Iteración 7 — 2026-12-14 — Fase 4: gamificación y temática espacial
+
+- **Rama:** `feature/fase-4-gamificacion` (desde `develop`, que ya incluye las fases 1 a 3)
+- **Qué se hizo:** se mergeó la fase 3 a `develop`. En la fase 4 se construyó la lógica del juego como una simulación pura que recorre toda la historia día por día (`src/game/`): XP por cargas con máximo diario, hitos, rachas por hábito, penalización de extras, niveles 1 a 100 con resets, 8 categorías con +5% de XP cada una, tokens (día perfecto, semana perfecta lunes a domingo, reset), evento permitido con descanso de 7 días, día libre y escudo de racha automático. Se agregó la tabla `canjes` (versión 3 de la base), el store del juego, la barra de nivel en Hoy, la pestaña Perfil, las celebraciones (XP, meta, nivel, reset, categoría), el aviso de escudos con "Deshacer", la animación del agujero negro, el fondo espacial animado (nebulosas, tres capas de estrellas, planeta, estrellas fugaces) y el tema visual con variables CSS.
+- **Decisiones tomadas (y quién las tomó):**
+  - XP recalculado desde los registros; semana perfecta lunes a domingo; día libre congela rachas; bonus +5% a todo el XP ganado; categorías Hierro a Rubí (usuario).
+  - Escudo automático con aviso al abrir la app y botón "Deshacer", sin notificaciones push; agujero negro al abrir la app después del día fallado (usuario).
+  - Animaciones en XP, meta, nivel, reset y categoría; barra de nivel en Hoy más pestaña Perfil (usuario).
+  - Temática cosmos con nebulosas, mucho movimiento, junto con la gamificación (usuario).
+  - Interruptor de efectos en Ajustes que aquieta todo y reemplaza las animaciones por avisos simples; se aplica al instante y se guarda (usuario).
+  - Reglas que completé yo para poder implementar (confirmar): el XP de las cargas cuenta aunque sea día libre, pero no los hitos ni la racha; un evento permitido mantiene la racha de alimentación pero ese día no cuenta como meta cumplida; el evento se puede pagar con el token que se gana ese mismo día; los premios se pueden usar hoy o en días anteriores, nunca en el futuro; en la primera apertura no se muestra el pasado; el sistema también respeta la preferencia de iOS "reducir movimiento".
+  - El sistema respeta la preferencia de iOS de reducir movimiento, además del interruptor propio (Claude).
+- **Archivos creados/modificados:** `src/game/` (`reglas.js`, `simulador.js`), `src/stores/juego.js`, `src/styles/tema.css`, `src/components/` (`EspacioFondo`, `BarraNivel`, `Perfil`, `AgujeroNegro`, `NovedadesHost`, `CelebracionHost`, `TabBar` con 4 pestañas, `Ajustes` con efectos), `src/db/database.js`, `src/utils/resumen.js`, `src/App.vue`, `src/stores/registro.js` y los tests correspondientes.
+- **Tests y coverage:** 122 tests en 16 archivos, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión en el navegador (ancho de iPhone):** se probaron el tema, la barra de nivel, el agujero negro con datos de prueba (el número gira hacia el centro y queda en 0, y pasa a la siguiente racha perdida), la pestaña Perfil y el interruptor de efectos (con efectos apagados no queda ninguna animación activa). Los datos de prueba se borraron. No se probó en un iPhone real, ni el rendimiento y el consumo de batería de las animaciones.
+- **Observación de balance:** con los valores definidos, tres días perfectos seguidos llevan al nivel 10; un día perfecto con rachas altas suma unos 4000 XP, es decir unos 4 niveles por día. El ritmo del primer mes es muy rápido; los valores están en `src/game/reglas.js` para ajustarlos.
+- **Pendientes / próximos pasos:**
+  - Probar en un iPhone real y vigilar el consumo de batería del fondo animado.
+  - Íconos de la PWA.
+  - Fase 5: exportación (PDF y Excel por rango), backup y restauración con recordatorio cada 7 días.
+  - Fase 6: pulido.
+
+---
+
+## Iteración 8 — 2026-12-14 — Fase 5: exportación, backup y recordatorio
+
+- **Rama:** `feature/fase-5-exportacion` (desde `develop`, que ya incluye las fases 1 a 4)
+- **Qué se hizo:** se mergeó la fase 4 a `develop`. En la fase 5 se agregó, dentro de Ajustes, la exportación de alimentación para la nutricionista (PDF con un bloque por día y Excel con dos hojas, "Por día" y "Registros") con atajos de 7, 14 y 30 días y un rango personalizado; el backup completo en un archivo JSON entregado con la hoja de compartir de iOS (con descarga como alternativa); la restauración con pregunta cada vez entre reemplazar todo o combinar; y el cartel de recordatorio en Hoy cuando pasaron 7 días, descartable por hoy, con los días configurables.
+- **Decisiones tomadas (y quién las tomó):**
+  - PDF por día y Excel con dos hojas; rangos 7, 14, 30 días y personalizado; pregunta cada vez al restaurar; `write-excel-file` en lugar de `xlsx`; todo dentro de Ajustes; cartel en Hoy (usuario).
+  - La librería `xlsx` se quitó del proyecto (Claude, por las vulnerabilidades conocidas, según lo hablado).
+  - Combinar compara el contenido de cada registro sin el id, para no duplicar si se importa dos veces (Claude).
+  - Si nunca se hizo un backup, el recordatorio cuenta desde el primer registro; un backup cancelado en la hoja de compartir no cuenta como hecho (Claude).
+  - El backup no incluye la fecha del último backup ni el descarte del aviso, y al reemplazar se conservan esos dos valores del teléfono (Claude).
+  - El rango máximo de exportación es de un año y los días sin registros aparecen igual en el PDF y en la hoja "Por día", para que se vean los huecos (Claude).
+- **Archivos creados/modificados:** `src/export/` (`datos.js`, `pdf.js`, `excel.js`, `compartir.js`, `backup.js`, `recordatorio.js`), `src/stores/datos.js`, `src/components/` (`SeccionExportar`, `SeccionBackup`, `CartelBackup`, `Ajustes`), `src/utils/fecha.js`, `src/App.vue`, `package.json` y los tests correspondientes.
+- **Error encontrado y corregido:** al restaurar, IndexedDB no puede clonar los proxies reactivos de Vue ("DataCloneError"). Lo detectó un test; se corrigió guardando el backup leído en un `shallowRef`.
+- **Tests y coverage:** 171 tests en 20 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión:** en el navegador (ancho de iPhone) se vieron el cartel de recordatorio, el botón "Ir al backup" y las secciones de Ajustes. Se generaron un PDF y un Excel de muestra: el PDF se vio renderizado (tildes correctas, días sin registro en gris, extras en negrita) y el Excel se revisó por su contenido interno. No se probó la hoja de compartir de iOS, ni abrir el archivo en Excel o Numbers, ni restaurar un backup real en el iPhone. En el navegador del panel no se pulsaron los botones de exportar y backup para no descargar archivos.
+- **Pendientes / próximos pasos:**
+  - Probar en un iPhone real: compartir PDF, Excel y backup hacia Archivos, y restaurar.
+  - Íconos de la PWA.
+  - Fase 6: pulido, revisión del balance de XP y prueba de batería con el fondo animado.
+
+---
+
+## Iteración 9 — 2026-12-14 — Fase 6: íconos, balance de XP y accesibilidad
+
+- **Rama:** `feature/fase-6-pulido` (desde `develop`, que ya incluye la fase 5)
+- **Qué se hizo:** se mergeó la fase 5 a `develop`. Se creó el ícono de la PWA (agujero negro tragando una estrella) en SVG y en PNG de 180, 192 y 512 px más una versión "maskable"; se agregaron al manifest y a `index.html` (apple-touch-icon). Se rebalanceó el XP para que un día perfecto dé como máximo unos 2 niveles. Se mejoró la accesibilidad: contraste de los botones con texto blanco (ahora sobre el violeta más oscuro), tamaño táctil mínimo de 44 px en botones pequeños y mayor contraste en la barra de pestañas.
+- **Decisiones tomadas (y quién las tomó):**
+  - Diseño del ícono: agujero negro tragando una estrella (usuario).
+  - Máximo de unos 2 niveles por día, logrado escalando XP a la mitad: carga 50, hito 250, racha 50 (+12 por día, tope 150); extra sigue en -200 (usuario).
+  - Alcance del pulido: solo íconos, balance y accesibilidad/detalles visuales (usuario).
+  - Colores y gradientes del ícono, y el script `scripts/generar-iconos.sh` con `sips` (Claude).
+- **Archivos creados/modificados:** `public/` (íconos), `scripts/generar-iconos.sh`, `vite.config.js`, `index.html`, `src/game/reglas.js` y sus tests, estilos de varios componentes, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 171 tests en 20 archivos, todos pasan. Coverage: 97% sentencias, 97% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona, también con `VITE_BASE=/appHabitos/` (las rutas de íconos quedan bien).
+- **Revisión:** se vio el ícono renderizado. No se probó en un iPhone real (ícono en la pantalla de inicio, batería del fondo animado, hoja de compartir).
+- **Pendientes / próximos pasos:**
+  - Probar todo en un iPhone real.
+  - Crear el repositorio en GitHub, activar Pages y desplegar (requiere tu confirmación).
+  - Las XP ya acumuladas se recalculan solas con los valores nuevos.
