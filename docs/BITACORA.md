@@ -33,7 +33,7 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Estrategia de ramas `main` / `develop` / ramas desde `develop` (usuario).
   - Unit testing con coverage mínimo del 70% (usuario).
   - Bitácora de cada iteración y documentación completa (usuario).
-  - Carpeta del proyecto: Se trabaja en una carpeta propia del proyecto (usuario).
+  - Se trabaja en una carpeta propia del proyecto (usuario).
   - Vitest y Vue Test Utils figuran solo como propuesta, sin confirmar.
 - **Archivos creados/modificados:** `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/BITACORA.md`.
 - **Tests y coverage:** no aplica; aún no hay código.
