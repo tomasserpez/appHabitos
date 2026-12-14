@@ -29,6 +29,7 @@ export function crearStoreRegistro(base = db) {
     const vasoMl = ref(VASO_POR_DEFECTO_ML)
     const piezaActual = ref(PIEZA_POR_DEFECTO)
     const resumenMes = ref({})
+    const efectos = ref(true)
 
     const esHoy = computed(() => fecha.value === hoyISO())
     const progresoComidas = computed(() =>
@@ -48,6 +49,8 @@ export function crearStoreRegistro(base = db) {
       const pieza = await base.config.get('piezaActual')
       vasoMl.value = vaso ? vaso.valor : VASO_POR_DEFECTO_ML
       piezaActual.value = pieza ? pieza.valor : PIEZA_POR_DEFECTO
+      const fx = await base.config.get('efectos')
+      efectos.value = fx ? fx.valor : true
     }
 
     async function cargarSugerencias() {
@@ -110,7 +113,7 @@ export function crearStoreRegistro(base = db) {
     }
 
     return {
-      fecha, registros, sugerencias, vasoMl, piezaActual, resumenMes, esHoy,
+      fecha, registros, sugerencias, vasoMl, piezaActual, resumenMes, efectos, esHoy,
       progresoComidas, progresoAgua, progresoCaminata, progresoPiano,
       fechaHoraPorDefecto, iniciar, cargar, irAFecha, cambiarDia, agregar, actualizar, eliminar, cargarResumenMes, guardarConfig
     }

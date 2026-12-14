@@ -1,0 +1,33 @@
+/* Tema espacial: cosmos con nebulosas. Las variables se usan en toda la app. */
+:root {
+  --fondo: #060416;
+  --fondo-hoja: rgba(16, 10, 44, 0.97);
+  --panel: rgba(42, 30, 92, 0.5);
+  --panel-solida: rgba(22, 14, 56, 0.88);
+  --borde: rgba(166, 146, 255, 0.28);
+  --acento: #8b7cf6;
+  --acento-fuerte: #6f5cf0;
+  --acento-claro: #c4b8ff;
+  --rosa: #ff6bd6;
+  --cian: #5ad7ff;
+  --ok: #5fe3a1;
+  --ok-panel: rgba(36, 112, 84, 0.5);
+  --texto: #f1eefc;
+  --texto-suave: rgba(241, 238, 252, 0.68);
+  --n1: rgba(90, 70, 200, 0.4);
+  --n2: rgba(110, 80, 230, 0.6);
+  --n3: rgba(150, 90, 240, 0.8);
+  --n4: rgba(40, 190, 130, 0.85);
+}
+
+html, body { background: var(--fondo); color: var(--texto); }
+
+/* Vidrio esmerilado para tarjetas y paneles */
+.tarjeta, .hoja, .tabbar, .lista li, .barra-nivel, .panel {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.tarjeta, .panel, .barra-nivel {
+  border: 1px solid var(--borde) !important;
+  box-shadow: 0 0 18px rgba(120, 90, 255, 0.12);
+}

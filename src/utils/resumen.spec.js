@@ -14,7 +14,10 @@ describe('resumenPorDia', () => {
       piano: [{ fecha: f, minutos: 30 }],
       extras: [{ fecha: f }]
     })
-    expect(r[f]).toEqual({ comidas: 4, aguaMl: 2000, caminataMin: 10, pianoMin: 30, extras: 1, cumplidas: 3 })
+    expect(r[f]).toEqual({
+      comidas: 4, aguaMl: 2000, caminataMin: 10, pianoMin: 30, extras: 1,
+      cargas: { comidas: 5, agua: 2, caminata: 1, piano: 1 }, cumplidas: 3
+    })
   })
   it('separa días distintos', () => {
     const r = resumenPorDia({ agua: [{ fecha: '2026-01-05', ml: 100 }, { fecha: '2026-01-06', ml: 200 }] })

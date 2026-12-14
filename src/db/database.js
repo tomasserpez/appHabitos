@@ -18,6 +18,15 @@ export function crearDB(nombre = 'appHabitos') {
     caminatas: '++id, fecha',
     piano: '++id, fecha'
   })
+  db.version(3).stores({
+    config: 'clave',
+    comidas: '++id, fecha, tipo',
+    extras: '++id, fecha',
+    agua: '++id, fecha',
+    caminatas: '++id, fecha',
+    piano: '++id, fecha',
+    canjes: '++id, fecha, tipo'
+  })
   return db
 }
 

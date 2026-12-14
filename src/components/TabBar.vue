@@ -4,6 +4,7 @@ defineEmits(['cambiar'])
 const PESTANAS = [
   { id: 'hoy', texto: 'Hoy' },
   { id: 'historial', texto: 'Historial' },
+  { id: 'perfil', texto: 'Perfil' },
   { id: 'ajustes', texto: 'Ajustes' }
 ]
 </script>
@@ -18,7 +19,7 @@ const PESTANAS = [
 </template>
 
 <style scoped>
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: #26223a; border-top: 1px solid #3b3659; padding-bottom: env(safe-area-inset-bottom); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--panel-solida); border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
 button { flex: 1; padding: 14px 0; border: 0; background: none; color: inherit; font: inherit; opacity: .6; }
-button.activa { opacity: 1; color: #b4a9ff; font-weight: 600; }
+button.activa { opacity: 1; color: var(--acento-claro); font-weight: 600; text-shadow: 0 0 10px var(--acento); }
 </style>

@@ -17,11 +17,11 @@ defineEmits(['abrir'])
 </template>
 
 <style scoped>
-.tarjeta { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 0; border-radius: 16px; background: #2a2640; color: inherit; text-align: left; font: inherit; }
-.tarjeta.cumplida { background: #2f4a3a; }
+.tarjeta { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 0; border-radius: 16px; background: var(--panel); color: inherit; text-align: left; font: inherit; }
+.tarjeta.cumplida { background: var(--ok-panel); }
 .titulo { font-size: 1.1rem; font-weight: 600; }
 .resumen { opacity: .8; }
-.barra { height: 8px; border-radius: 4px; background: #1e1b2e; overflow: hidden; }
-.relleno { display: block; height: 100%; background: #8b7cf6; transition: width .4s; }
-.cumplida .relleno { background: #5fd38d; }
+.barra { height: 8px; border-radius: 4px; background: var(--fondo-hoja); overflow: hidden; }
+.relleno { display: block; height: 100%; background: var(--acento); transition: width .4s; }
+.cumplida .relleno { background: var(--ok); }
 </style>

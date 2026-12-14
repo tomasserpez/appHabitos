@@ -125,7 +125,7 @@ describe('App', () => {
 
   it('ajustes: guarda el tamaño del vaso y la pieza', async () => {
     const w = await montar()
-    await w.findAll('.tabbar button')[2].trigger('click')
+    await w.findAll('.tabbar button')[3].trigger('click')
     const [vaso, pieza] = w.findAll('form input')
     await vaso.setValue(250)
     await pieza.setValue('Gymnopédie')

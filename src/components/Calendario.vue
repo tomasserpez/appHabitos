@@ -52,15 +52,15 @@ const esFuturo = (fecha) => fecha > hoyISO()
 header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 h2 { margin: 0; font-size: 1.2rem; }
 h2::first-letter { text-transform: uppercase; }
-header button { border: 0; background: #2a2640; color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
+header button { border: 0; background: var(--panel); color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
 .grilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .semana { opacity: .6; text-align: center; margin-bottom: 6px; font-size: .85rem; }
-.dia { aspect-ratio: 1; border: 2px solid transparent; border-radius: 12px; background: #2a2640; color: inherit; font: inherit; }
+.dia { aspect-ratio: 1; border: 2px solid transparent; border-radius: 12px; background: var(--panel); color: inherit; font: inherit; }
 .dia:disabled { opacity: .25; }
-.dia.hoy { border-color: #b4a9ff; }
-.dia.n1 { background: #3a3566; }
-.dia.n2 { background: #4b4590; }
-.dia.n3 { background: #6a5fd0; }
-.dia.n4 { background: #3f9d6b; }
+.dia.hoy { border-color: var(--acento-claro); }
+.dia.n1 { background: var(--n1); }
+.dia.n2 { background: var(--n2); }
+.dia.n3 { background: var(--n3); }
+.dia.n4 { background: var(--n4); }
 .leyenda { opacity: .6; font-size: .85rem; margin-top: 16px; }
 </style>
