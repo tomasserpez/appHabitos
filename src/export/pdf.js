@@ -34,7 +34,7 @@ export function generarPdf({ dias, desde, hasta }) {
     y += partes.length * ALTO_LINEA
   }
 
-  linea('Registro de alimentacion', { negrita: true, tamano: 18 })
+  linea('Registro de alimentación', { negrita: true, tamano: 18 })
   linea(`Del ${desde} al ${hasta}`, { tamano: 11, gris: true })
   y += 4
 
