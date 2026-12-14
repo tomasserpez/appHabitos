@@ -185,3 +185,17 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Probar todo en un iPhone real.
   - Crear el repositorio en GitHub, activar Pages y desplegar (requiere tu confirmación).
   - Las XP ya acumuladas se recalculan solas con los valores nuevos.
+
+---
+
+## Iteración 10 — 2026-12-14 — Publicación y despliegue
+
+- **Rama:** `docs/despliegue` (desde `develop`)
+- **Qué se hizo:** se mergeó la fase 6 a `develop` y `develop` a `main`. Se creó el repositorio remoto público, se subieron `main` y `develop`, y se activó GitHub Pages con el origen "GitHub Actions". El workflow (tests con coverage, build y deploy) terminó en verde y la app quedó publicada.
+- **Decisiones tomadas (y quién las tomó):**
+  - Repositorio público con el nombre `appHabitos` (usuario).
+  - No registrar en la documentación la URL de la app ni datos personales (usuario).
+- **Archivos creados/modificados:** `docs/BITACORA.md`.
+- **Tests y coverage:** el workflow corrió los tests con coverage antes del build y pasó (local: 171 tests, 97% de coverage).
+- **Pendientes / próximos pasos:**
+  - Instalar la app en el iPhone desde Safari ("Agregar a pantalla de inicio") y probar ícono, batería con el fondo animado, hoja de compartir, exportación y restauración de backup.
