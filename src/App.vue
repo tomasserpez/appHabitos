@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRegistroStore } from './stores/registro.js'
+import { useJuegoStore } from './stores/juego.js'
 import { etiquetaDia } from './utils/fecha.js'
 import { TIPOS_CAMINATA } from './utils/metas.js'
 import { formatearRegistro } from './utils/registros.js'
@@ -14,14 +15,23 @@ import FormMinutos from './components/FormMinutos.vue'
 import TabBar from './components/TabBar.vue'
 import Calendario from './components/Calendario.vue'
 import Ajustes from './components/Ajustes.vue'
+import Perfil from './components/Perfil.vue'
+import BarraNivel from './components/BarraNivel.vue'
+import EspacioFondo from './components/EspacioFondo.vue'
+import CelebracionHost from './components/CelebracionHost.vue'
+import NovedadesHost from './components/NovedadesHost.vue'
 
 const store = useRegistroStore()
+const juego = useJuegoStore()
 const abierta = ref(null) // 'comidas' | 'agua' | 'caminata' | 'piano'
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
-const vista = ref('hoy') // 'hoy' | 'historial' | 'ajustes'
+const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'ajustes'
 const editando = ref(null) // item de la lista que se está editando
 
-onMounted(() => store.iniciar())
+onMounted(async () => {
+  await store.iniciar()
+  await juego.iniciar()
+})
 
 const opcionesPiano = computed(() => [
   { valor: 'hanon', texto: 'Hanon (precalentamiento)' },
@@ -48,9 +58,10 @@ async function guardar(tabla, datos) {
   if (editando.value) {
     await store.actualizar(tabla, editando.value.id, datos)
     editando.value = null
-    return
+  } else {
+    await store.agregar(tabla, datos)
   }
-  await store.agregar(tabla, datos)
+  await juego.recalcular()
 }
 function guardarMinutos(tabla, { minutos, opcion, fechaHora }) {
   if (tabla === 'caminatas') return guardar(tabla, { minutos, tipo: opcion, fechaHora })
@@ -83,16 +94,20 @@ function cambiarVista(v) {
   cerrar()
   vista.value = v
 }
-function eliminar(item) {
+async function eliminar(item) {
   if (!window.confirm('¿Eliminar este registro?')) return
   if (editando.value?.tabla === item.tabla && editando.value?.id === item.id) editando.value = null
-  return store.eliminar(item.tabla, item.id)
+  await store.eliminar(item.tabla, item.id)
+  await juego.recalcular()
 }
 </script>
 
 <template>
+  <div class="shell" :class="{ calmo: !store.efectos }">
+  <EspacioFondo :activo="store.efectos" />
   <main class="app">
     <template v-if="vista === 'hoy'">
+      <BarraNivel />
       <nav class="dia">
         <button type="button" aria-label="Día anterior" @click="store.cambiarDia(-1)">‹</button>
         <h1>{{ etiquetaDia(store.fecha) }}</h1>
@@ -146,29 +161,34 @@ function eliminar(item) {
     </template>
 
     <Calendario v-else-if="vista === 'historial'" @elegir="elegirDia" />
+    <Perfil v-else-if="vista === 'perfil'" />
     <Ajustes v-else />
   </main>
   <TabBar :activa="vista" @cambiar="cambiarVista" />
+  <CelebracionHost :efectos="store.efectos" />
+  <NovedadesHost :efectos="store.efectos" />
+  </div>
 </template>
 
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #1e1b2e; color: #f1eefc; }
-.app { padding: calc(env(safe-area-inset-top) + 12px) 16px calc(88px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
+body { margin: 0; font-family: -apple-system, system-ui, sans-serif; color: var(--texto); }
+.shell { position: relative; min-height: 100vh; }
+.app { position: relative; z-index: 1; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(88px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
 .dia { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .dia h1 { margin: 0; font-size: 1.4rem; }
-.dia button { border: 0; background: #2a2640; color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
+.dia button { border: 0; background: var(--panel); color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
 .dia button:disabled { opacity: .3; }
 .tarjetas { display: grid; gap: 12px; }
 .form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; opacity: .95; }
-.form input, .form select { font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid #3b3659; background: #2a2640; color: inherit; }
-.form button { font: inherit; padding: 14px; border: 0; border-radius: 12px; background: #8b7cf6; color: #fff; }
+.form input, .form select { font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--panel); color: inherit; }
+.form button { font: inherit; padding: 14px; border: 0; border-radius: 12px; background: var(--acento); color: #fff; }
 .form button:disabled { opacity: .4; }
 .form .grande { padding: 18px; font-size: 1.1rem; }
-.edicion { display: flex; justify-content: space-between; align-items: center; background: #3a3566; border-radius: 10px; padding: 8px 12px; margin: 12px 0 0; }
-.edicion button { border: 0; background: none; color: #b4a9ff; font: inherit; }
+.edicion { display: flex; justify-content: space-between; align-items: center; background: var(--n1); border-radius: 10px; padding: 8px 12px; margin: 12px 0 0; }
+.edicion button { border: 0; background: none; color: var(--acento-claro); font: inherit; }
 .pestanas { display: flex; gap: 8px; margin-top: 12px; }
-.pestanas button { flex: 1; padding: 10px; border: 0; border-radius: 10px; background: #2a2640; color: inherit; font: inherit; }
-.pestanas .activa { background: #8b7cf6; }
+.pestanas button { flex: 1; padding: 10px; border: 0; border-radius: 10px; background: var(--panel); color: inherit; font: inherit; }
+.pestanas .activa { background: var(--acento); }
 </style>

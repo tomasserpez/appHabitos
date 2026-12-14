@@ -85,6 +85,24 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 - **Costos de premios (aprobados):** evento permitido 3 tokens, escudo de racha 4 tokens, día libre 7 tokens.
 - **Animación de racha perdida (pedido del usuario, se implementa en la fase 4):** cuando se pierde una racha, un agujero negro "absorbe" el número de la racha y lo deja en cero. Por definir: en qué momento se dispara (por ejemplo al abrir la app tras el día fallado), si aplica a cada categoría por separado, y cómo se comporta si un escudo de racha protege la racha.
 
+### Reglas de la fase 4 decididas por el usuario
+
+- **Cálculo del XP:** se recalcula siempre a partir de los registros. Si se edita o borra un registro, el XP se ajusta solo, y cargar un día anterior también suma.
+- **Semana perfecta:** semana calendario de lunes a domingo con las 4 metas cumplidas los 7 días. El premio de +3 tokens se da al terminar el domingo.
+- **Día libre (7 tokens):** congela todas las rachas ese día. No hay que cumplir metas y no se pierde ninguna racha, pero tampoco se suma XP de metas.
+- **Bonus por categoría:** +5% por categoría sobre todo el XP ganado (hierro +0%, cobre +5%, bronce +10%, y así hasta rubí +35%).
+- **Categorías, de menor a mayor:** Hierro, Cobre, Bronce, Plata, Oro, Diamante, Esmeralda, Rubí. Se sube de categoría cada 5 resets.
+- **Escudo de racha:** automático, pero con aviso para que el usuario pueda decidir. Si no hace nada, se aplica solo. La forma del aviso está por definir (ver bitácora).
+- **Animaciones:** al sumar XP, al cumplir la meta del día, al subir de nivel, al hacer reset y al cambiar de categoría, además del agujero negro al perder una racha.
+- **Pantallas:** barra compacta de nivel y XP arriba en Hoy, y una cuarta pestaña "Perfil" con el detalle, rachas, tokens y premios.
+
+- **Aviso del escudo (decidido):** al abrir la app, si un día falló y hay tokens, el escudo ya se aplicó y se muestra un aviso con un botón "Deshacer" para dejar perder la racha. Si no se hace nada, queda aplicado. No hay notificaciones push, porque exigirían un servicio externo.
+- **Agujero negro (decidido):** se muestra la primera vez que se abre la app después del día fallado, una sola vez por racha perdida, y el número queda en cero.
+- **Temática espacial (pedido del usuario):** la app debe tener una temática espacial, con más "onda" y efectos de espacio (animaciones y similares), porque el diseño actual le resulta sobrio. Esto se debe equilibrar con el requisito original de poco ruido visual y facilidad de uso. Detalle por definir (ver bitácora).
+
+- **Cosmos con nebulosas, mucho movimiento, junto con la gamificación (decidido por el usuario):** fondos oscuros con degradados violeta, azul y rosa, estrellas y brillos, con movimiento permanente.
+- **Modo tranquilo (pedido del usuario):** un interruptor para apagar los efectos y pasar a algo más calmo, por ejemplo con poca batería. Con los efectos apagados el fondo queda quieto, sin animaciones, y las celebraciones y el agujero negro se reemplazan por avisos simples sin movimiento. Se guarda como ajuste.
+
 ## Pendientes de definir
 
 - XP por cada acción, bonos por metas y rachas.

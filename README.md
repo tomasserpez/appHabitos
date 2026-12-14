@@ -4,7 +4,7 @@ App web (PWA) personal para llevar hábitos diarios con gamificación tipo RPG. 
 
 ## Estado
 
-Fase 1 en curso: esqueleto del proyecto (Vue 3, Vite, PWA, tests y workflow de deploy). Todavía no hay funcionalidad de hábitos. Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
+Fases 1 a 4 hechas: registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens) y temática espacial. Faltan la exportación, el backup y los íconos. Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
 
 ## Hábitos
 

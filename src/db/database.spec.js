@@ -11,6 +11,6 @@ describe('crearDB', () => {
   })
   it('incluye las tablas de hábitos', () => {
     const db = crearDB('test-db-2')
-    expect(db.tables.map((t) => t.name).sort()).toEqual(['agua', 'caminatas', 'comidas', 'config', 'extras', 'piano'])
+    expect(db.tables.map((t) => t.name).sort()).toEqual(['agua', 'caminatas', 'canjes', 'comidas', 'config', 'extras', 'piano'])
   })
 })

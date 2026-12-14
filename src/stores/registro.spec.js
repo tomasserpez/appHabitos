@@ -95,4 +95,9 @@ describe('store registro', () => {
     expect(store.vasoMl).toBe(250)
     expect(store.piezaActual).toBe('Gymnopédie')
   })
+  it('los efectos están activados por defecto y se pueden apagar', async () => {
+    expect(store.efectos).toBe(true)
+    await store.guardarConfig('efectos', false)
+    expect(store.efectos).toBe(false)
+  })
 })

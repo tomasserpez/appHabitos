@@ -120,3 +120,27 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Fase 4: XP, niveles, tokens, animaciones y la animación del agujero negro.
   - Íconos de la PWA.
   - Fase 5: exportación (PDF y Excel), backup y recordatorio cada 7 días.
+
+---
+
+## Iteración 7 — 2026-12-14 — Fase 4: gamificación y temática espacial
+
+- **Rama:** `feature/fase-4-gamificacion` (desde `develop`, que ya incluye las fases 1 a 3)
+- **Qué se hizo:** se mergeó la fase 3 a `develop`. En la fase 4 se construyó la lógica del juego como una simulación pura que recorre toda la historia día por día (`src/game/`): XP por cargas con máximo diario, hitos, rachas por hábito, penalización de extras, niveles 1 a 100 con resets, 8 categorías con +5% de XP cada una, tokens (día perfecto, semana perfecta lunes a domingo, reset), evento permitido con descanso de 7 días, día libre y escudo de racha automático. Se agregó la tabla `canjes` (versión 3 de la base), el store del juego, la barra de nivel en Hoy, la pestaña Perfil, las celebraciones (XP, meta, nivel, reset, categoría), el aviso de escudos con "Deshacer", la animación del agujero negro, el fondo espacial animado (nebulosas, tres capas de estrellas, planeta, estrellas fugaces) y el tema visual con variables CSS.
+- **Decisiones tomadas (y quién las tomó):**
+  - XP recalculado desde los registros; semana perfecta lunes a domingo; día libre congela rachas; bonus +5% a todo el XP ganado; categorías Hierro a Rubí (usuario).
+  - Escudo automático con aviso al abrir la app y botón "Deshacer", sin notificaciones push; agujero negro al abrir la app después del día fallado (usuario).
+  - Animaciones en XP, meta, nivel, reset y categoría; barra de nivel en Hoy más pestaña Perfil (usuario).
+  - Temática cosmos con nebulosas, mucho movimiento, junto con la gamificación (usuario).
+  - Interruptor de efectos en Ajustes que aquieta todo y reemplaza las animaciones por avisos simples; se aplica al instante y se guarda (usuario).
+  - Reglas que completé yo para poder implementar (confirmar): el XP de las cargas cuenta aunque sea día libre, pero no los hitos ni la racha; un evento permitido mantiene la racha de alimentación pero ese día no cuenta como meta cumplida; el evento se puede pagar con el token que se gana ese mismo día; los premios se pueden usar hoy o en días anteriores, nunca en el futuro; en la primera apertura no se muestra el pasado; el sistema también respeta la preferencia de iOS "reducir movimiento".
+  - El sistema respeta la preferencia de iOS de reducir movimiento, además del interruptor propio (Claude).
+- **Archivos creados/modificados:** `src/game/` (`reglas.js`, `simulador.js`), `src/stores/juego.js`, `src/styles/tema.css`, `src/components/` (`EspacioFondo`, `BarraNivel`, `Perfil`, `AgujeroNegro`, `NovedadesHost`, `CelebracionHost`, `TabBar` con 4 pestañas, `Ajustes` con efectos), `src/db/database.js`, `src/utils/resumen.js`, `src/App.vue`, `src/stores/registro.js` y los tests correspondientes.
+- **Tests y coverage:** 122 tests en 16 archivos, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%). El build funciona.
+- **Revisión en el navegador (ancho de iPhone):** se probaron el tema, la barra de nivel, el agujero negro con datos de prueba (el número gira hacia el centro y queda en 0, y pasa a la siguiente racha perdida), la pestaña Perfil y el interruptor de efectos (con efectos apagados no queda ninguna animación activa). Los datos de prueba se borraron. No se probó en un iPhone real, ni el rendimiento y el consumo de batería de las animaciones.
+- **Observación de balance:** con los valores definidos, tres días perfectos seguidos llevan al nivel 10; un día perfecto con rachas altas suma unos 4000 XP, es decir unos 4 niveles por día. El ritmo del primer mes es muy rápido; los valores están en `src/game/reglas.js` para ajustarlos.
+- **Pendientes / próximos pasos:**
+  - Probar en un iPhone real y vigilar el consumo de batería del fondo animado.
+  - Íconos de la PWA.
+  - Fase 5: exportación (PDF y Excel por rango), backup y restauración con recordatorio cada 7 días.
+  - Fase 6: pulido.
