@@ -4,7 +4,7 @@ App web (PWA) personal para llevar hábitos diarios con gamificación tipo RPG. 
 
 ## Estado
 
-Fases 1 a 10 hechas (la 9 y la 10 son el gestor de gastos: base, carga, Mi mes, Fijos y Tarjetas): registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
+Fases 1 a 11 hechas (de la 9 a la 11, el gestor de gastos completo: carga, Mi mes, Fijos, Tarjetas, Simular y Deuda): registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
 
 ## Hábitos
 

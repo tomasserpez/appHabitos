@@ -7,17 +7,21 @@ import GastosDatos from './GastosDatos.vue'
 import MiMes from './MiMes.vue'
 import Fijos from './Fijos.vue'
 import Tarjetas from './Tarjetas.vue'
+import Simular from './Simular.vue'
+import Deuda from './Deuda.vue'
 
 defineEmits(['volver'])
 const gastos = useGastosStore()
 
-/** Secciones del menú interno. La fase 11 suma Simular y Deuda. */
+/** Secciones del menú interno. */
 const SECCIONES = [
   { id: 'hoy', texto: 'Hoy' },
   { id: 'cargar', texto: 'Cargar' },
   { id: 'mes', texto: 'Mi mes' },
   { id: 'fijos', texto: 'Fijos' },
   { id: 'tarjetas', texto: 'Tarjetas' },
+  { id: 'simular', texto: 'Simular' },
+  { id: 'deuda', texto: 'Deuda' },
   { id: 'datos', texto: 'Datos' }
 ]
 const seccion = ref('hoy')
@@ -59,6 +63,8 @@ onMounted(() => { if (!gastos.listo) gastos.iniciar() })
       <MiMes v-else-if="seccion === 'mes'" />
       <Fijos v-else-if="seccion === 'fijos'" />
       <Tarjetas v-else-if="seccion === 'tarjetas'" />
+      <Simular v-else-if="seccion === 'simular'" />
+      <Deuda v-else-if="seccion === 'deuda'" />
       <GastosDatos v-else />
     </template>
   </section>
