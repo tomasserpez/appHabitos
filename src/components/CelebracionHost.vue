@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useJuegoStore } from '../stores/juego.js'
-import { COLORES_CATEGORIA, NOMBRES_HABITO } from '../game/reglas.js'
+import { COLORES_CATEGORIA } from '../game/reglas.js'
 
 const props = defineProps({ efectos: { type: Boolean, default: true } })
 const juego = useJuegoStore()
@@ -35,7 +35,7 @@ watch(() => juego.celebraciones.length, () => {
   let c
   while ((c = juego.siguienteCelebracion())) {
     if (c.tipo === 'xp') mostrarToast(`+${c.cantidad} XP`, 'xp')
-    else if (c.tipo === 'meta') mostrarToast(`¡Meta cumplida: ${NOMBRES_HABITO[c.habito]}!`, 'meta')
+    else if (c.tipo === 'meta') mostrarToast(`¡Meta cumplida: ${juego.nombres[c.habito] ?? c.habito}!`, 'meta')
     else cola.value.push(c)
   }
 })

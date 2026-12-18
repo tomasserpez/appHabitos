@@ -1,10 +1,10 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRegistroStore } from './stores/registro.js'
 import { useJuegoStore } from './stores/juego.js'
 import { useDatosStore } from './stores/datos.js'
+import { useMedicacionStore } from './stores/medicacion.js'
 import { etiquetaDia } from './utils/fecha.js'
-import { TIPOS_CAMINATA } from './utils/metas.js'
 import { formatearRegistro } from './utils/registros.js'
 import TarjetaHabito from './components/TarjetaHabito.vue'
 import HojaCarga from './components/HojaCarga.vue'
@@ -13,7 +13,10 @@ import FormComida from './components/FormComida.vue'
 import FormExtra from './components/FormExtra.vue'
 import FormAgua from './components/FormAgua.vue'
 import FormMinutos from './components/FormMinutos.vue'
+import EditorHabitos from './components/EditorHabitos.vue'
+import PanelMedicacion from './components/PanelMedicacion.vue'
 import TabBar from './components/TabBar.vue'
+import PantallaGastos from './components/gastos/PantallaGastos.vue'
 import Calendario from './components/Calendario.vue'
 import Ajustes from './components/Ajustes.vue'
 import Perfil from './components/Perfil.vue'
@@ -26,24 +29,31 @@ import CartelBackup from './components/CartelBackup.vue'
 const store = useRegistroStore()
 const juego = useJuegoStore()
 const respaldo = useDatosStore()
-const abierta = ref(null) // 'comidas' | 'agua' | 'caminata' | 'piano'
+const medicacion = useMedicacionStore()
+const abierta = ref(null) // 'comidas' | 'agua' | 'medicacion' | 'editar' | id de un hábito de minutos
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
-const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'ajustes'
+const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'gastos' | 'ajustes'
 const editando = ref(null) // item de la lista que se está editando
 
 onMounted(async () => {
   await store.iniciar()
   await juego.iniciar()
   await respaldo.iniciar()
+  await medicacion.iniciar()
 })
 
-const opcionesPiano = computed(() => [
-  { valor: 'hanon', texto: 'Hanon (precalentamiento)' },
-  { valor: 'pieza', texto: `Pieza: ${store.piezaActual}` }
-])
+// La medicación muestra el mismo día que el resto de la pantalla.
+watch(() => store.fecha, (f) => medicacion.irAFecha(f))
 
-const titulos = { comidas: 'Alimentación', agua: 'Agua', caminata: 'Caminata', piano: 'Piano' }
-const tablaDe = { comidas: 'comidas', agua: 'agua', caminata: 'caminatas', piano: 'piano' }
+/** Hábito de minutos que está abierto (null si es otra hoja). */
+const habitoAbierto = computed(() => store.habitos.find((h) => h.id === abierta.value) ?? null)
+const titulo = computed(() => {
+  if (abierta.value === 'comidas') return 'Alimentación'
+  if (abierta.value === 'agua') return 'Agua'
+  if (abierta.value === 'editar') return 'Mis hábitos'
+  if (abierta.value === 'medicacion') return 'Medicación'
+  return habitoAbierto.value?.nombre ?? ''
+})
 
 const items = computed(() => {
   const r = store.registros
@@ -53,8 +63,10 @@ const items = computed(() => {
       ...r.extras.map((x) => ({ ...formatearRegistro('extras', x), tabla: 'extras', registro: x }))
     ].sort((a, b) => a.hora.localeCompare(b.hora))
   }
-  const tabla = tablaDe[abierta.value]
-  return tabla ? r[tabla].map((x) => ({ ...formatearRegistro(tabla, x), tabla, registro: x })) : []
+  if (abierta.value === 'agua') return r.agua.map((x) => ({ ...formatearRegistro('agua', x), tabla: 'agua', registro: x }))
+  if (!habitoAbierto.value) return []
+  return r.minutos.filter((x) => x.habitoId === abierta.value)
+    .map((x) => ({ ...formatearRegistro('minutos', x), tabla: 'minutos', registro: x }))
 })
 
 /** Alta de un registro nuevo o, si se está editando uno, modificación del existente. */
@@ -67,14 +79,12 @@ async function guardar(tabla, datos) {
   }
   await juego.recalcular()
 }
-function guardarMinutos(tabla, { minutos, opcion, fechaHora }) {
-  if (tabla === 'caminatas') return guardar(tabla, { minutos, tipo: opcion, fechaHora })
-  return guardar(tabla, {
-    minutos,
-    bloque: opcion,
-    pieza: opcion === 'pieza' ? store.piezaActual : null,
-    fechaHora
-  })
+function guardarMinutos({ minutos, opcion, fechaHora }) {
+  return guardar('minutos', { habitoId: abierta.value, minutos, opcion, fechaHora })
+}
+/** Después de cambiar los hábitos hay que recalcular el juego sin celebrar. */
+function habitosCambiaron() {
+  return juego.recalcular({ celebrando: false })
 }
 function abrir(que) {
   editando.value = null
@@ -126,16 +136,22 @@ async function eliminar(item) {
         <TarjetaHabito titulo="Agua" :resumen="`${store.progresoAgua.valor} de 2000 ml`"
           :porcentaje="store.progresoAgua.porcentaje" :cumplida="store.progresoAgua.cumplida"
           @abrir="abrir('agua')" />
-        <TarjetaHabito titulo="Caminata" :resumen="`${store.progresoCaminata.valor} de 30 min`"
-          :porcentaje="store.progresoCaminata.porcentaje" :cumplida="store.progresoCaminata.cumplida"
-          @abrir="abrir('caminata')" />
-        <TarjetaHabito titulo="Piano" :resumen="`${store.progresoPiano.valor} de 30 min`"
-          :porcentaje="store.progresoPiano.porcentaje" :cumplida="store.progresoPiano.cumplida"
-          @abrir="abrir('piano')" />
+        <TarjetaHabito v-for="h in store.habitosActivos" :key="h.id" :titulo="h.nombre"
+          :resumen="`${store.progresoHabitos[h.id].valor} de ${store.progresoHabitos[h.id].meta} min`"
+          :porcentaje="store.progresoHabitos[h.id].porcentaje" :cumplida="store.progresoHabitos[h.id].cumplida"
+          @abrir="abrir(h.id)" />
+        <TarjetaHabito titulo="Medicación"
+          :resumen="medicacion.total ? `${medicacion.tomadas} de ${medicacion.total} tomas` : (medicacion.vigentes.length ? 'Sin tomas hoy' : 'Tocá para cargar tus medicamentos')"
+          :porcentaje="medicacion.total ? Math.round((medicacion.tomadas / medicacion.total) * 100) : 0"
+          :cumplida="medicacion.total > 0 && medicacion.tomadas === medicacion.total"
+          @abrir="abrir('medicacion')" />
       </section>
+      <button type="button" class="editar-habitos" @click="abrir('editar')">Editar hábitos</button>
 
-      <HojaCarga v-if="abierta" :titulo="`${titulos[abierta]} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
-        <p v-if="editando" class="edicion">
+      <HojaCarga v-if="abierta" :titulo="abierta === 'editar' || abierta === 'medicacion' ? titulo : `${titulo} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
+        <EditorHabitos v-if="abierta === 'editar'" @cambio="habitosCambiaron" />
+        <PanelMedicacion v-else-if="abierta === 'medicacion'" />
+        <p v-else-if="editando" class="edicion">
           Editando un registro.
           <button type="button" @click="editando = null">Cancelar edición</button>
         </p>
@@ -154,19 +170,17 @@ async function eliminar(item) {
         <FormAgua v-else-if="abierta === 'agua'" :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
           :vaso-ml="store.vasoMl" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
           :registro="editando?.registro ?? null" @guardar="guardar('agua', $event)" />
-        <FormMinutos v-else-if="abierta === 'caminata'" :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`"
-          :opciones="TIPOS_CAMINATA" etiqueta-opcion="Dónde caminaste"
+        <FormMinutos v-else-if="habitoAbierto" :key="`${abierta}-${store.fecha}-${editando?.id ?? 'nuevo'}`"
+          :opciones="habitoAbierto.opciones" etiqueta-opcion="Qué hiciste"
           :fecha-hora-inicial="store.fechaHoraPorDefecto()" :registro="editando?.registro ?? null"
-          @guardar="guardarMinutos('caminatas', $event)" />
-        <FormMinutos v-else :key="`${store.fecha}-${editando?.id ?? 'nuevo'}`" :opciones="opcionesPiano"
-          etiqueta-opcion="Qué practicaste" :fecha-hora-inicial="store.fechaHoraPorDefecto()"
-          :registro="editando?.registro ?? null" @guardar="guardarMinutos('piano', $event)" />
-        <ListaRegistros :items="items" @eliminar="eliminar" @editar="editar" />
+          @guardar="guardarMinutos" />
+        <ListaRegistros v-if="abierta !== 'editar' && abierta !== 'medicacion'" :items="items" @eliminar="eliminar" @editar="editar" />
       </HojaCarga>
     </template>
 
     <Calendario v-else-if="vista === 'historial'" @elegir="elegirDia" />
     <Perfil v-else-if="vista === 'perfil'" />
+    <PantallaGastos v-else-if="vista === 'gastos'" @volver="cambiarVista('hoy')" />
     <Ajustes v-else />
   </main>
   <TabBar :activa="vista" @cambiar="cambiarVista" />
@@ -185,6 +199,7 @@ body { margin: 0; font-family: -apple-system, system-ui, sans-serif; color: var(
 .dia button { border: 0; background: var(--panel); color: inherit; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; }
 .dia button:disabled { opacity: .3; }
 .tarjetas { display: grid; gap: 12px; }
+.editar-habitos { width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px dashed var(--borde); background: none; color: var(--acento-claro); font: inherit; }
 .form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; opacity: .95; }
 .form input, .form select { font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--panel); color: inherit; }

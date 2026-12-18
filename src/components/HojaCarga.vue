@@ -4,15 +4,18 @@ defineEmits(['cerrar'])
 </script>
 
 <template>
-  <div class="fondo" @click.self="$emit('cerrar')">
-    <section class="hoja" role="dialog" :aria-label="titulo">
-      <header>
-        <h2>{{ titulo }}</h2>
-        <button type="button" class="cerrar" aria-label="Cerrar" @click="$emit('cerrar')">✕</button>
-      </header>
-      <slot />
-    </section>
-  </div>
+  <!-- Va al <body> para quedar por encima de la barra inferior, que está fuera de la pantalla principal. -->
+  <Teleport to="body">
+    <div class="fondo" @click.self="$emit('cerrar')">
+      <section class="hoja" role="dialog" :aria-label="titulo">
+        <header>
+          <h2>{{ titulo }}</h2>
+          <button type="button" class="cerrar" aria-label="Cerrar" @click="$emit('cerrar')">✕</button>
+        </header>
+        <slot />
+      </section>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>

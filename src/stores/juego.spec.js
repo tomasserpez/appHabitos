@@ -14,8 +14,8 @@ async function cargarPerfecto(fecha) {
     await base.comidas.add({ tipo, descripcion: 'x', fecha, fechaHora: `${fecha}T10:00` })
   }
   await base.agua.add({ ml: 2000, fecha, fechaHora: `${fecha}T10:00` })
-  await base.caminatas.add({ minutos: 30, tipo: 'calle', fecha, fechaHora: `${fecha}T10:00` })
-  await base.piano.add({ minutos: 30, bloque: 'hanon', fecha, fechaHora: `${fecha}T10:00` })
+  await base.minutos.add({ habitoId: 'caminata', minutos: 30, opcion: 'Calle', fecha, fechaHora: `${fecha}T10:00` })
+  await base.minutos.add({ habitoId: 'piano', minutos: 30, opcion: 'Hanon (precalentamiento)', fecha, fechaHora: `${fecha}T10:00` })
 }
 
 beforeEach(async () => {
@@ -110,7 +110,7 @@ describe('store juego', () => {
       await base.comidas.add({ tipo, descripcion: 'x', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     }
     await base.agua.add({ ml: 2000, fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
-    await base.caminatas.add({ minutos: 30, tipo: 'calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
+    await base.minutos.add({ habitoId: 'caminata', minutos: 30, opcion: 'Calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     await base.config.put({ clave: 'vistoHasta', valor: D(-2) })
     await juego.iniciar()
     expect(juego.novedades.escudos).toHaveLength(1)

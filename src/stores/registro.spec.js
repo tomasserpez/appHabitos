@@ -21,7 +21,7 @@ describe('store registro', () => {
   it('arranca vacío con valores por defecto', () => {
     expect(store.fecha).toBe(hoyISO())
     expect(store.vasoMl).toBe(500)
-    expect(store.piezaActual).toBe('Clair de Lune')
+    expect(store.habitos.map((h) => h.id)).toEqual(['caminata', 'piano'])
     expect(store.progresoAgua.cumplida).toBe(false)
   })
   it('suma agua y marca la meta de 2 L', async () => {
@@ -34,10 +34,10 @@ describe('store registro', () => {
     expect(store.progresoComidas.valor).toBe(1)
   })
   it('suma minutos de caminata y piano', async () => {
-    await store.agregar('caminatas', { minutos: 30, tipo: 'calle', fechaHora: ahora() })
-    await store.agregar('piano', { minutos: 10, bloque: 'hanon', fechaHora: ahora() })
-    expect(store.progresoCaminata.cumplida).toBe(true)
-    expect(store.progresoPiano.porcentaje).toBe(33)
+    await store.agregar('minutos', { habitoId: 'caminata', minutos: 30, opcion: 'Calle', fechaHora: ahora() })
+    await store.agregar('minutos', { habitoId: 'piano', minutos: 10, opcion: 'Hanon (precalentamiento)', fechaHora: ahora() })
+    expect(store.progresoHabitos.caminata.cumplida).toBe(true)
+    expect(store.progresoHabitos.piano.porcentaje).toBe(33)
   })
   it('genera sugerencias ordenadas por frecuencia', async () => {
     await store.agregar('comidas', { tipo: 'almuerzo', descripcion: 'pollo', fechaHora: ahora() })
@@ -91,13 +91,33 @@ describe('store registro', () => {
   })
   it('guarda ajustes', async () => {
     await store.guardarConfig('vasoMl', 250)
-    await store.guardarConfig('piezaActual', 'Gymnopédie')
     expect(store.vasoMl).toBe(250)
-    expect(store.piezaActual).toBe('Gymnopédie')
   })
   it('los efectos están activados por defecto y se pueden apagar', async () => {
     expect(store.efectos).toBe(true)
     await store.guardarConfig('efectos', false)
     expect(store.efectos).toBe(false)
+  })
+  it('agrega, cambia y quita hábitos de minutos', async () => {
+    await store.nuevoHabito({ nombre: 'Dibujo', minutos: 20, opciones: ['Boceto'], maxCargas: 2 })
+    expect(store.habitosActivos.map((h) => h.id)).toEqual(['caminata', 'piano', 'dibujo'])
+    expect(store.progresoHabitos.dibujo.meta).toBe(20)
+    await store.agregar('minutos', { habitoId: 'dibujo', minutos: 20, opcion: 'Boceto', fechaHora: ahora() })
+    expect(store.progresoHabitos.dibujo.cumplida).toBe(true)
+
+    await store.editarHabito('caminata', { nombre: 'Paseo', minutos: 45 })
+    expect(store.habitos.find((h) => h.id === 'caminata').nombre).toBe('Paseo')
+    expect(store.progresoHabitos.caminata.meta).toBe(45)
+
+    await store.sacarHabito('piano')
+    expect(store.habitosActivos.map((h) => h.id)).toEqual(['caminata', 'dibujo'])
+    await store.cambiarDia(-1)
+    expect(store.habitosActivos.map((h) => h.id)).toEqual(['caminata', 'piano'])
+    expect(store.progresoHabitos.caminata.meta).toBe(30)
+  })
+  it('los hábitos quedan guardados al reiniciar el store', async () => {
+    await store.nuevoHabito({ nombre: 'Lectura', minutos: 15 })
+    await store.iniciar()
+    expect(store.habitos.some((h) => h.nombre === 'Lectura')).toBe(true)
   })
 })

@@ -6,7 +6,7 @@ import { entregarArchivo } from '../export/compartir.js'
 import { DIAS_RECORDATORIO, evaluarRecordatorio } from '../export/recordatorio.js'
 import { hoyISO } from '../utils/fecha.js'
 
-const TABLAS_CON_FECHA = ['comidas', 'extras', 'agua', 'caminatas', 'piano']
+const TABLAS_CON_FECHA = ['comidas', 'extras', 'agua', 'minutos']
 
 /**
  * Store de backup y recordatorio. Por defecto usa la base real; en tests se

@@ -7,11 +7,10 @@ import { sumarDias } from '../utils/fecha.js'
 const perfecto = (fecha) => ({
   comidas: ['desayuno', 'almuerzo', 'merienda', 'cena'].map((tipo) => ({ fecha, tipo })),
   agua: [{ fecha, ml: 2000 }],
-  caminatas: [{ fecha, minutos: 30 }],
-  piano: [{ fecha, minutos: 30 }]
+  minutos: [{ fecha, habitoId: 'caminata', minutos: 30 }, { fecha, habitoId: 'piano', minutos: 30 }]
 })
 const unir = (...lista) => {
-  const r = { comidas: [], extras: [], agua: [], caminatas: [], piano: [] }
+  const r = { comidas: [], extras: [], agua: [], minutos: [] }
   for (const l of lista) for (const k of Object.keys(l)) r[k].push(...l[k])
   return resumenPorDia(r)
 }
@@ -145,7 +144,7 @@ describe('simular', () => {
 
   it('el escudo protege una racha si hay tokens y se puede rechazar', () => {
     const dias = Array.from({ length: 4 }, (_, i) => perfecto(D(i)))
-    const faltaPiano = { comidas: perfecto(D(4)).comidas, agua: perfecto(D(4)).agua, caminatas: perfecto(D(4)).caminatas }
+    const faltaPiano = { comidas: perfecto(D(4)).comidas, agua: perfecto(D(4)).agua, minutos: perfecto(D(4)).minutos.slice(0, 1) }
     const resumen = unir(...dias, faltaPiano)
     const con = simular({ resumen, hoy: D(5) })
     expect(con.escudos).toEqual([{ fecha: D(4), categoria: 'piano', valor: 4 }])
@@ -182,5 +181,66 @@ describe('simular', () => {
     const completo = simular({ resumen: unir(perfecto(D(0))), hoy: D(0) }).xp
     const sinAgua = simular({ resumen: unir({ ...perfecto(D(0)), agua: [] }), hoy: D(0) }).xp
     expect(sinAgua).toBeLessThan(completo)
+  })
+
+  describe('hábitos personalizados', () => {
+    const base = (id, desde, hasta = null, minutos = 30, maxCargas = 1) => ({
+      id, nombre: id, metas: [{ desde, minutos }], opciones: [], maxCargas, desde, hasta
+    })
+    const origen = '0000-01-01'
+
+    it('un hábito nuevo solo cuenta desde su fecha: antes no rompe el día perfecto', () => {
+      const habitos = [base('caminata', origen), base('piano', origen), base('dibujo', D(1), null, 10)]
+      const resumen = unir(perfecto(D(0)))
+      const e = simular({ resumen, hoy: D(1), habitos })
+      expect(e.rachas).toEqual({ comidas: 1, agua: 1, caminata: 1, piano: 1, dibujo: 0 })
+      expect(e.tokens).toBe(1)
+      expect(e.metasHoy.dibujo).toBe(false)
+    })
+
+    it('un hábito nuevo hace falta para el día perfecto desde que empieza', () => {
+      const habitos = [base('caminata', origen), base('piano', origen), base('dibujo', D(0), null, 10)]
+      const sin = simular({ resumen: unir(perfecto(D(0))), hoy: D(0), habitos })
+      expect(sin.diaPerfectoHoy).toBe(false)
+      const con = simular({ resumen: unir(perfecto(D(0)), { minutos: [{ fecha: D(0), habitoId: 'dibujo', minutos: 10 }] }), hoy: D(0), habitos })
+      expect(con.diaPerfectoHoy).toBe(true)
+      expect(con.rachas.dibujo).toBe(1)
+    })
+
+    it('un hábito quitado conserva el XP ganado y deja de pedirse y de mostrarse', () => {
+      const dias = [perfecto(D(0)), perfecto(D(1))]
+      const todos = [base('caminata', origen), base('piano', origen)]
+      const quitado = [base('caminata', origen), base('piano', origen, D(0))]
+      const completo = simular({ resumen: unir(...dias), hoy: D(1), habitos: quitado })
+      expect(Object.keys(completo.rachas)).toEqual(['comidas', 'agua', 'caminata'])
+      // Día 1 sin piano ya es perfecto aunque no se cargue.
+      const sinPiano = { comidas: perfecto(D(1)).comidas, agua: perfecto(D(1)).agua, minutos: perfecto(D(1)).minutos.slice(0, 1) }
+      const e = simular({ resumen: unir(perfecto(D(0)), sinPiano), hoy: D(1), habitos: quitado })
+      expect(e.diaPerfectoHoy).toBe(true)
+      expect(e.perdidas).toEqual([])
+      const original = simular({ resumen: unir(perfecto(D(0))), hoy: D(0), habitos: todos })
+      const trasQuitar = simular({ resumen: unir(perfecto(D(0))), hoy: D(0), habitos: quitado })
+      expect(trasQuitar.xp).toBe(original.xp)
+    })
+
+    it('la meta cambiada rige desde su fecha y la anterior no cambia el XP pasado', () => {
+      const habitos = [
+        { ...base('caminata', origen), metas: [{ desde: origen, minutos: 30 }, { desde: D(1), minutos: 60 }] },
+        base('piano', origen)
+      ]
+      const e = simular({ resumen: unir(perfecto(D(0)), perfecto(D(1))), hoy: D(1), habitos })
+      expect(e.metasHoy.caminata).toBe(false)
+      expect(e.rachas.caminata).toBe(1)
+      const igual = simular({ resumen: unir(perfecto(D(0))), hoy: D(0), habitos })
+      expect(igual.xp).toBe(simular({ resumen: unir(perfecto(D(0))), hoy: D(0) }).xp)
+    })
+
+    it('las cargas con XP de un hábito respetan su máximo', () => {
+      const habitos = [base('caminata', origen, null, 30, 3), base('piano', origen)]
+      const tres = { minutos: Array.from({ length: 5 }, () => ({ fecha: D(0), habitoId: 'caminata', minutos: 10 })) }
+      const e = simular({ resumen: unir(tres), hoy: D(0), habitos })
+      // 3 cargas con XP * 50 + hito 250 + racha 50 (50 minutos >= 30)
+      expect(e.xp).toBe(150 + 250 + 50)
+    })
   })
 })

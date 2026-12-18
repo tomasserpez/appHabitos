@@ -1,20 +1,25 @@
 import { aDate, hoyISO, sumarDias } from '../utils/fecha.js'
+import { HABITOS_POR_DEFECTO, activosEn, metaEn } from '../utils/habitos.js'
 import { META } from '../utils/metas.js'
 import {
-  COSTO, DESCANSO_EVENTO_DIAS, HABITOS, MAX_CARGAS, TOKENS, XP, XP_POR_NIVEL,
+  COSTO, DESCANSO_EVENTO_DIAS, MAX_CARGAS_FIJOS, TOKENS, XP, XP_POR_NIVEL,
   posicion, xpRacha
 } from './reglas.js'
 
-const VACIO = { comidas: 0, aguaMl: 0, caminataMin: 0, pianoMin: 0, extras: 0, cargas: { comidas: 0, agua: 0, caminata: 0, piano: 0 } }
+const VACIO = { comidas: 0, aguaMl: 0, extras: 0, minutos: {}, cargas: {} }
 
-/** Metas cumplidas de un día, por hábito. */
-function metasDe(r) {
-  return {
-    comidas: r.comidas >= META.comidas,
-    agua: r.aguaMl >= META.aguaMl,
-    caminata: r.caminataMin >= META.caminataMin,
-    piano: r.pianoMin >= META.pianoMin
+/**
+ * Metas cumplidas de un día, por hábito, y máximo de cargas con XP de cada uno.
+ * Solo cuentan los hábitos de minutos que estaban activos ese día.
+ */
+function metasDe(r, activos, d) {
+  const metas = { comidas: r.comidas >= META.comidas, agua: r.aguaMl >= META.aguaMl }
+  const maximos = { ...MAX_CARGAS_FIJOS }
+  for (const h of activos) {
+    metas[h.id] = (r.minutos[h.id] || 0) >= metaEn(h, d)
+    maximos[h.id] = h.maxCargas
   }
+  return { metas, maximos }
 }
 
 /**
@@ -39,12 +44,13 @@ function metasDe(r) {
  *   `evento` y `diaLibre` gastan tokens ese día; `rechazoEscudo` impide el escudo
  *   automático de una categoría ese día.
  * @param {string} [p.hoy] Día actual (AAAA-MM-DD). El día actual aún no está cerrado.
+ * @param {Array} [p.habitos] Hábitos de minutos (por defecto, caminata y piano). Alimentación y agua siempre cuentan.
  * @returns {object} Estado del juego.
  */
-export function simular({ resumen, canjes = [], hoy = hoyISO() }) {
+export function simular({ resumen, canjes = [], hoy = hoyISO(), habitos = HABITOS_POR_DEFECTO }) {
   const fechasConDatos = [...Object.keys(resumen), ...canjes.map((c) => c.fecha)]
-  const rachas = Object.fromEntries(HABITOS.map((h) => [h, 0]))
-  const metasHoy = Object.fromEntries(HABITOS.map((h) => [h, false]))
+  const rachasTodas = {}
+  const metasHoy = {}
   const escudos = []
   const perdidas = []
   const canjesInvalidos = []
@@ -63,8 +69,10 @@ export function simular({ resumen, canjes = [], hoy = hoyISO() }) {
     for (let d = inicio; d <= hoy; d = sumarDias(d, 1)) {
       const cerrado = d < hoy
       const r = resumen[d] || VACIO
-      const metas = metasDe(r)
-      const perfecto = HABITOS.every((h) => metas[h])
+      const activos = activosEn(habitos, d)
+      const { metas, maximos } = metasDe(r, activos, d)
+      const ids = Object.keys(metas)
+      const perfecto = ids.every((h) => metas[h])
 
       // Día libre: se gasta con los tokens del inicio del día.
       let libre = false
@@ -82,24 +90,25 @@ export function simular({ resumen, canjes = [], hoy = hoyISO() }) {
 
       const pos = posicion(xp)
       let ganado = 0
-      for (const h of HABITOS) {
-        ganado += Math.min(r.cargas[h], MAX_CARGAS[h]) * XP.carga
+      for (const h of ids) {
+        rachasTodas[h] ??= 0
+        ganado += Math.min(r.cargas[h] || 0, maximos[h]) * XP.carga
         if (libre) continue
         if (metas[h]) {
-          rachas[h] += 1
-          ganado += XP.hito + xpRacha(rachas[h])
-        } else if (cerrado && rachas[h] > 0) {
+          rachasTodas[h] += 1
+          ganado += XP.hito + xpRacha(rachasTodas[h])
+        } else if (cerrado && rachasTodas[h] > 0) {
           if (h === 'comidas' && evento) continue
           if (tokens >= COSTO.escudo && !rechazos.has(`${d}|${h}`)) {
             tokens -= COSTO.escudo
-            escudos.push({ fecha: d, categoria: h, valor: rachas[h] })
+            escudos.push({ fecha: d, categoria: h, valor: rachasTodas[h] })
           } else {
-            perdidas.push({ fecha: d, categoria: h, valor: rachas[h] })
-            rachas[h] = 0
+            perdidas.push({ fecha: d, categoria: h, valor: rachasTodas[h] })
+            rachasTodas[h] = 0
           }
         }
       }
-      if (d === hoy && !libre) for (const h of HABITOS) metasHoy[h] = metas[h]
+      if (d === hoy) for (const h of ids) metasHoy[h] = !libre && metas[h]
 
       const antes = xp
       xp += Math.round(ganado * (1 + pos.bonus))
@@ -124,6 +133,9 @@ export function simular({ resumen, canjes = [], hoy = hoyISO() }) {
   }
 
   const pos = posicion(xp)
+  const vigentes = ['comidas', 'agua', ...activosEn(habitos, hoy).map((h) => h.id)]
+  const rachas = Object.fromEntries(vigentes.map((h) => [h, rachasTodas[h] || 0]))
+  for (const h of vigentes) metasHoy[h] ??= false
   return {
     xp, ...pos, tokens, rachas, metasHoy, diaPerfectoHoy, escudos, perdidas, canjesInvalidos,
     ultimoEvento,

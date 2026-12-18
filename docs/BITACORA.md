@@ -33,7 +33,7 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Estrategia de ramas `main` / `develop` / ramas desde `develop` (usuario).
   - Unit testing con coverage mínimo del 70% (usuario).
   - Bitácora de cada iteración y documentación completa (usuario).
-  - Carpeta del proyecto: Se trabaja en una carpeta propia del proyecto (usuario).
+  - Se trabaja en una carpeta propia del proyecto (usuario).
   - Vitest y Vue Test Utils figuran solo como propuesta, sin confirmar.
 - **Archivos creados/modificados:** `CLAUDE.md`, `README.md`, `docs/PLAN.md`, `docs/BITACORA.md`.
 - **Tests y coverage:** no aplica; aún no hay código.
@@ -185,3 +185,110 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Probar todo en un iPhone real.
   - Crear el repositorio en GitHub, activar Pages y desplegar (requiere tu confirmación).
   - Las XP ya acumuladas se recalculan solas con los valores nuevos.
+
+---
+
+## Iteración 10 — 2026-12-14 — Publicación y despliegue
+
+- **Rama:** `docs/despliegue` (desde `develop`)
+- **Qué se hizo:** se mergeó la fase 6 a `develop` y `develop` a `main`. Se creó el repositorio remoto público, se subieron `main` y `develop`, y se activó GitHub Pages con el origen "GitHub Actions". El workflow (tests con coverage, build y deploy) terminó en verde y la app quedó publicada.
+- **Decisiones tomadas (y quién las tomó):**
+  - Repositorio público con el nombre `appHabitos` (usuario).
+  - No registrar en la documentación la URL de la app ni datos personales (usuario).
+- **Archivos creados/modificados:** `docs/BITACORA.md`.
+- **Tests y coverage:** el workflow corrió los tests con coverage antes del build y pasó (local: 171 tests, 97% de coverage).
+- **Pendientes / próximos pasos:**
+  - Instalar la app en el iPhone desde Safari ("Agregar a pantalla de inicio") y probar ícono, batería con el fondo animado, hoja de compartir, exportación y restauración de backup.
+
+---
+
+## Iteración 11 — 2026-12-17 — Fase 7: hábitos editables
+
+- **Rama:** `feature/fase-7-modulos` (desde `develop`)
+- **Qué se hizo:** se agregó la pantalla "Editar hábitos" en Hoy. Caminata y piano dejaron de ser fijos: ahora son hábitos de minutos con nombre, meta, opciones y cargas con XP editables, y se pueden agregar y quitar otros. La base pasó a la versión 5 con una tabla `minutos` y migración automática de las tablas `caminatas` y `piano`; los backups de la versión 1 se convierten al leerlos. El simulador del juego recibe la lista de hábitos y evalúa cada día con los hábitos y la meta que había ese día. Se quitó el ajuste "Pieza de piano actual" (ahora es una opción del hábito Piano). El calendario cuenta las metas del día según los hábitos activos. Se agregó `GestorGastosV2/` a `.gitignore` antes de cualquier otra cosa, porque tiene datos financieros reales.
+- **Decisiones tomadas (y quién las tomó):**
+  - Renombrar, cambiar meta y agregar/quitar hábitos; Alimentación y Agua fijos (usuario).
+  - Al reemplazar un hábito se conserva el historial viejo con su nombre original (usuario).
+  - La meta nueva rige desde hoy en adelante (usuario).
+  - Cargas con XP: 1 por defecto, editables de 1 a 4 (usuario).
+  - Medicación solo como registro, sin XP (usuario); gestor de gastos completo y por etapas, en una pestaña, con Excel de Sheets, backup propio y datos fuera del repositorio (usuario).
+  - Quitar un hábito lo marca con fecha de fin en vez de borrarlo, y renombrar es solo cosmético porque el id no cambia (Claude).
+  - Backup en formato versión 2; se pueden restaurar los de la versión 1 (Claude).
+- **Archivos creados/modificados:** `src/utils/habitos.js`, `src/utils/resumen.js`, `src/utils/metas.js`, `src/game/simulador.js`, `src/game/reglas.js`, `src/db/database.js`, `src/stores/` (`registro`, `juego`, `datos`), `src/export/backup.js`, `src/components/` (`EditorHabitos`, `FormHabito`, `FormMinutos`, `Calendario`, `Ajustes`, `Perfil`, `CelebracionHost`, `NovedadesHost`, `SeccionBackup`), `src/App.vue`, tests, `.gitignore`, `CLAUDE.md`, `README.md`, `docs/PLAN.md`.
+- **Tests y coverage:** 193 tests, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%). Incluye tests de migración de la base y de backups viejos.
+- **Revisión:** se vio la pantalla "Editar hábitos" con ancho de iPhone en el navegador del panel. No se probó la migración con los datos reales del iPhone.
+- **Pendientes / próximos pasos:**
+  - Fase 8: medicación.
+  - Fases 9 en adelante: gestor de gastos por etapas.
+  - Antes de publicar, probar en el iPhone que la migración conserva caminatas y piano.
+
+---
+
+## Iteración 12 — 2026-12-17 — Fase 8: medicación
+
+- **Rama:** `feature/fase-8-medicacion` (desde `develop`, que ya incluye la fase 7)
+- **Qué se hizo:** se mergeó la fase 7 a `develop`. Se agregó la medicación: una tarjeta en Hoy muestra cuántas tomas del día se hicieron; al tocarla se abre una hoja con las tomas previstas ordenadas por horario, con el botón "Tomada" (guarda la hora actual), un selector para corregir la hora real y "Deshacer". Desde "Mis medicamentos" se agregan, editan y quitan medicamentos con nombre, dosis y nota opcionales, horarios y días de la semana. Las tomas se cruzan con lo previsto; las que no corresponden a ningún horario vigente aparecen como "Otras tomas registradas". La base pasó a la versión 6 con las tablas `medicamentos` y `tomas`, y el backup a la versión 3. Se corrigió que la barra inferior tapaba el final de las hojas de carga: ahora la hoja se dibuja en el `<body>` por encima de la barra.
+- **Decisiones tomadas (y quién las tomó):**
+  - Horarios y días de la semana por medicamento; tarjeta en Hoy; hora actual editable al marcar; nombre, dosis y nota (usuario).
+  - Solo registro, sin XP, rachas ni día perfecto (usuario, fase 7).
+  - Un cambio de horarios o días rige desde hoy (se guarda por tramos, igual que la meta de los hábitos) y quitar un medicamento conserva las tomas ya registradas (Claude, por coherencia con los hábitos).
+  - La hoja se pasa al `<body>` con `Teleport` para arreglar la superposición con la barra inferior (Claude).
+- **Archivos creados/modificados:** `src/utils/medicacion.js`, `src/stores/medicacion.js`, `src/components/` (`PanelMedicacion`, `FormMedicamento`, `HojaCarga`), `src/db/database.js`, `src/export/backup.js`, `src/App.vue`, tests, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 209 tests, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%).
+- **Revisión:** se vieron la hoja de medicación y el formulario con ancho de iPhone en el navegador del panel. No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fases 9 en adelante: gestor de gastos por etapas.
+  - No hay avisos ni notificaciones de horario: la app no puede enviarlos sin un servidor externo (decisión de la fase 4); la tarjeta muestra lo que falta al abrirla.
+
+---
+
+## Iteración 13 — 2026-12-18 — Fase 9: gestor de gastos, base y carga
+
+- **Rama:** `feature/fase-9-gastos-base` (desde `develop`, que ya incluye la fase 8)
+- **Qué se hizo:** se mergeó la fase 8 a `develop`. Se agregó la quinta pestaña "Gastos" con menú interno (Hoy, Cargar, Datos) y botón para volver a los hábitos. Los cálculos del gestor original se portaron a un módulo propio de funciones puras y se comprobó que dan los mismos resultados que el original, con datos inventados y también con el archivo real del usuario (solo se comparó que coincidieran; no se copió ningún dato). Los datos de gastos viven en una base aparte. Sin datos el gestor arranca en blanco. En Datos se carga el Excel de Google Sheets (con confirmación antes de reemplazar), se hace y restaura un backup propio de gastos, se ajustan el tipo de cambio y la plata para comida y se borra todo. En Hoy se ven la plata para comida, el próximo vencimiento, la deuda, avisos, lo previsto sin registrar y atajos. En Cargar se registran gastos (con cuotas si es con tarjeta), ingresos y pagos de tarjeta.
+- **Decisiones tomadas (y quién las tomó):**
+  - Quinta pestaña "Gastos", backup propio separado, cargar el Excel de Google Sheets, portar todo en etapas (usuario).
+  - Instalar `read-excel-file` para leer el Excel; `npm audit` no muestra vulnerabilidades nuevas por esta librería (usuario).
+  - Al cargar un archivo se reemplaza todo, mostrando antes cuántos registros trae y pidiendo confirmar (usuario).
+  - Base aparte `appGastos` con una tabla por hoja del Excel, y formato de backup propio (Claude, por la privacidad que pidió el usuario).
+  - Crear tarjetas a mano queda para la fase 10: el gestor original no lo permitía (las tarjetas venían de la migración) y hay que decidir con el usuario cómo se hace.
+- **Archivos creados/modificados:** `src/gastos/` (`logica`, `basedatos`, `excel`, `backup`, `formato` y sus tests), `src/stores/gastos.js`, `src/components/gastos/` (`PantallaGastos`, `GastosHoy`, `CargarGasto`, `GastosDatos`), `src/components/TabBar.vue`, `src/App.vue`, `tests/datosGastos.js` (datos inventados), tests, `package.json`, `CLAUDE.md`, `README.md`, `docs/PLAN.md`.
+- **Tests y coverage:** 271 tests, todos pasan. Coverage: 94,8% sentencias, 90,6% ramas, 92,4% funciones, 96,1% líneas (umbral 70%).
+- **Revisión:** se vieron Hoy, Cargar y Datos de Gastos con ancho de iPhone en el navegador del panel. No se probó con el iPhone real ni se eligió un Excel desde el selector de archivos (la lectura se probó con el archivo real por fuera de la app).
+- **Pendientes / próximos pasos:**
+  - Fase 10: Mi mes, Fijos y Tarjetas (incluye crear tarjetas a mano).
+  - Fase 11: simulador y deuda.
+  - La carpeta `GestorGastosV2/` sigue fuera del repositorio.
+
+---
+
+## Iteración 14 — 2026-12-18 — Fase 10: gastos, Mi mes, Fijos y Tarjetas
+
+- **Rama:** `feature/fase-10-gastos-tarjetas-fijos` (desde `develop`, que ya incluye la fase 9)
+- **Qué se hizo:** se mergeó la fase 9 a `develop`. Se agregaron al menú de Gastos las secciones Mi mes (plata disponible, desglose, categorías y lista de lo cargado con borrado), Fijos (alta, edición y cambio de monto desde un mes) y Tarjetas (deuda, resúmenes, carga de resumen real, edición y alta a mano). La acción `tarjeta` de la lógica ahora también crea tarjetas y edita nombre, TEM, IVA y días de cierre y vencimiento. El menú se desplaza solo para dejar a la vista la sección activa.
+- **Decisiones tomadas (y quién las tomó):**
+  - Formulario completo para crear tarjetas a mano; Mi mes, Fijos y Tarjetas con edición desde esta fase (usuario).
+  - TEM e IVA se escriben en porcentaje y se guardan como fracción, como en la planilla original (Claude).
+  - Borrar un fijo o una tarjeta no se ofrece: se desactiva el fijo; el original tampoco las borraba (Claude, por coherencia con el original).
+- **Archivos creados/modificados:** `src/gastos/logica.js` (acción `tarjeta`), `src/components/gastos/` (`MiMes`, `Fijos`, `FormFijo`, `Tarjetas`, `FormTarjeta`, `FormResumen`, `PantallaGastos`), tests, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 276 tests, todos pasan. Coverage: 94,0% sentencias, 91,0% ramas, 89,7% funciones, 95,1% líneas (umbral 70%).
+- **Revisión:** se vio el formulario de nueva tarjeta con ancho de iPhone en el navegador del panel. No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fase 11: Simular (cuánto pagar este mes) y Deuda (proyección y cuotas por pagar).
+
+---
+
+## Iteración 15 — 2026-12-18 — Fase 11: gastos, Simular y Deuda
+
+- **Rama:** `feature/fase-11-gastos-simulador-deuda` (desde `develop`, que ya incluye la fase 10)
+- **Qué se hizo:** se agregaron al menú de Gastos las secciones Simular (cuánto se puede pagar de una tarjeta en un mes, con lo que queda debiendo, el próximo resumen estimado y guardar el pago previsto) y Deuda (deuda de hoy, mes sin deuda, gráfico mes a mes con detalle, guardar o adelantar cuotas, ahorro acumulado, lista de cuotas, cambio de sueldo y compras con tarjeta). Es una copia fiel de las pantallas del gestor original, con el estilo de la app. Con esto el gestor está completo.
+- **Decisiones tomadas (y quién las tomó):**
+  - Portar todo el gestor, en etapas (usuario, al inicio).
+  - Las pantallas siguen al original; donde el original usaba solo la primera tarjeta (plan y compras estimadas en Deuda) se agregó un selector de tarjeta si hay más de una (Claude; no cambia lo que hace con una sola).
+  - Esta fase se hizo sin preguntas nuevas por ser copia del original (Claude).
+- **Archivos creados/modificados:** `src/components/gastos/` (`Simular`, `Deuda`, `PantallaGastos`), `src/App.spec.js`, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 280 tests, todos pasan. Coverage: 93,9% sentencias, 90,7% ramas, 89,3% funciones, 95,2% líneas (umbral 70%).
+- **Revisión:** se vio Deuda con datos inventados con ancho de iPhone en el navegador del panel (esos datos se borraron del navegador después). No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Probar en el iPhone: cargar el Excel real desde el selector de archivos, backup de gastos y la hoja de compartir.
+  - Nada de las fases 7 a 11 se subió a GitHub todavía.

@@ -3,7 +3,7 @@ import { fechaDe } from '../utils/fecha.js'
 /**
  * Crea las operaciones básicas sobre una tabla de registros.
  * @param {import('dexie').Dexie} db
- * @param {'comidas'|'extras'|'agua'|'caminatas'|'piano'} tabla
+ * @param {'comidas'|'extras'|'agua'|'minutos'|'tomas'} tabla
  */
 export function crearRepositorio(db, tabla) {
   return {

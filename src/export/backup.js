@@ -1,14 +1,40 @@
 /**
  * Backup y restauración de todos los datos de la app en un archivo JSON.
  */
+import { HABITOS_POR_DEFECTO } from '../utils/habitos.js'
 
 /** Tablas que se incluyen en el backup. */
-export const TABLAS_BACKUP = ['comidas', 'extras', 'agua', 'caminatas', 'piano', 'canjes', 'config']
+export const TABLAS_BACKUP = ['comidas', 'extras', 'agua', 'minutos', 'medicamentos', 'tomas', 'canjes', 'config']
 
 /** Claves de configuración que describen el backup en sí y no viajan en el archivo. */
 const CLAVES_LOCALES = ['ultimoBackup', 'recordatorioDescartado']
 
-export const FORMATO = { app: 'appHabitos', version: 1 }
+/**
+ * Versión 2: caminata y piano pasaron a la tabla `minutos` y los hábitos se guardan en la configuración.
+ * Versión 3: se suman `medicamentos` y `tomas`. Los backups anteriores no las traen y se leen igual.
+ */
+export const FORMATO = { app: 'appHabitos', version: 3 }
+
+/** Convierte un backup de la versión 1 (tablas `caminatas` y `piano`) al formato actual. */
+function migrarV1(backup) {
+  const t = backup.tablas
+  const minutos = [
+    ...(t.caminatas ?? []).map(({ id: _id, tipo, ...r }) => ({
+      ...r, habitoId: 'caminata', opcion: tipo === 'calle' ? 'Calle' : 'Caminadora'
+    })),
+    ...(t.piano ?? []).map(({ id: _id, bloque, pieza, ...r }) => ({
+      ...r, habitoId: 'piano', opcion: bloque === 'hanon' ? 'Hanon (precalentamiento)' : pieza || 'Pieza'
+    }))
+  ]
+  const { caminatas: _c, piano: _p, ...resto } = t
+  const config = [...(t.config ?? [])]
+  const pieza = config.find((f) => f.clave === 'piezaActual')
+  if (pieza && !config.some((f) => f.clave === 'habitos')) {
+    const habitos = HABITOS_POR_DEFECTO.map((h) => (h.id === 'piano' ? { ...h, opciones: [h.opciones[0], pieza.valor] } : h))
+    config.push({ clave: 'habitos', valor: habitos })
+  }
+  return { ...backup, version: 3, tablas: { ...resto, minutos: [...(t.minutos ?? []), ...minutos], config } }
+}
 
 /**
  * Lee todas las tablas y arma el contenido del backup.
@@ -44,12 +70,12 @@ export function leerBackup(texto) {
   if (backup.version > FORMATO.version) {
     throw new Error('El backup es de una versión más nueva de la app.')
   }
-  for (const t of TABLAS_BACKUP) {
+  for (const t of [...TABLAS_BACKUP, 'caminatas', 'piano']) {
     if (backup.tablas[t] !== undefined && !Array.isArray(backup.tablas[t])) {
       throw new Error(`El backup está dañado (tabla ${t}).`)
     }
   }
-  return backup
+  return backup.version < 2 ? migrarV1(backup) : backup
 }
 
 /**
