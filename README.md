@@ -4,7 +4,7 @@ App web (PWA) personal para llevar hábitos diarios con gamificación tipo RPG. 
 
 ## Estado
 
-Fases 1 a 8 hechas: registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
+Fases 1 a 9 hechas (la 9 es la base del gestor de gastos): registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
 
 ## Hábitos
 
@@ -12,6 +12,10 @@ Fases 1 a 8 hechas: registro de hábitos, historial, edición, ajustes, gamifica
 - Agua: mínimo 2 L por día.
 - Caminata y Piano (por defecto, 30 min por día): son hábitos editables. Desde Hoy → "Editar hábitos" se renombran, se cambia la meta, se agregan o se quitan. Alimentación y Agua son fijos.
 - Medicación: medicamentos con dosis, horarios y días de la semana; en Hoy se marca cada toma con su hora real (solo registro, sin XP).
+
+## Gastos
+
+La pestaña "Gastos" es un gestor de gastos con su propio menú. Sus datos no vienen con la app: se cargan desde el teléfono con el Excel de Google Sheets (Datos → Elegir Excel) o se empieza en blanco. Viven en una base aparte de la de hábitos, con backup y borrado propios. Cálculos en `src/gastos/logica.js`, pantallas en `src/components/gastos/`, datos de prueba inventados en `tests/datosGastos.js`.
 
 ## Tecnología
 

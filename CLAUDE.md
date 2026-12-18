@@ -25,7 +25,7 @@ App web (PWA) personal para llevar hábitos: alimentación, agua, caminata y pia
 | Gamificación | RPG con nivel y XP |
 | Exportación para la nutricionista | PDF y Excel, por rango de fechas elegible (7 días, 14 días, 1 mes, etc.) |
 
-Pendiente de confirmar: librería de tests (se propone Vitest + Vue Test Utils, por integrarse con Vite), librería de acceso a IndexedDB (se propone Dexie), librerías de PDF/Excel (en uso: jsPDF y write-excel-file; se descartó `xlsx` por vulnerabilidades conocidas en npm). No instalar ninguna sin confirmación.
+Pendiente de confirmar: librería de tests (se propone Vitest + Vue Test Utils, por integrarse con Vite), librería de acceso a IndexedDB (se propone Dexie), librerías de PDF/Excel (en uso: jsPDF y write-excel-file para exportar, y read-excel-file para leer el Excel de gastos; se descartó `xlsx` por vulnerabilidades conocidas en npm). No instalar ninguna sin confirmación.
 
 ## Módulos funcionales
 

@@ -16,6 +16,7 @@ import FormMinutos from './components/FormMinutos.vue'
 import EditorHabitos from './components/EditorHabitos.vue'
 import PanelMedicacion from './components/PanelMedicacion.vue'
 import TabBar from './components/TabBar.vue'
+import PantallaGastos from './components/gastos/PantallaGastos.vue'
 import Calendario from './components/Calendario.vue'
 import Ajustes from './components/Ajustes.vue'
 import Perfil from './components/Perfil.vue'
@@ -31,7 +32,7 @@ const respaldo = useDatosStore()
 const medicacion = useMedicacionStore()
 const abierta = ref(null) // 'comidas' | 'agua' | 'medicacion' | 'editar' | id de un hábito de minutos
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
-const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'ajustes'
+const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'gastos' | 'ajustes'
 const editando = ref(null) // item de la lista que se está editando
 
 onMounted(async () => {
@@ -179,6 +180,7 @@ async function eliminar(item) {
 
     <Calendario v-else-if="vista === 'historial'" @elegir="elegirDia" />
     <Perfil v-else-if="vista === 'perfil'" />
+    <PantallaGastos v-else-if="vista === 'gastos'" @volver="cambiarVista('hoy')" />
     <Ajustes v-else />
   </main>
   <TabBar :activa="vista" @cambiar="cambiarVista" />

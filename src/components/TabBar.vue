@@ -5,6 +5,7 @@ const PESTANAS = [
   { id: 'hoy', texto: 'Hoy' },
   { id: 'historial', texto: 'Historial' },
   { id: 'perfil', texto: 'Perfil' },
+  { id: 'gastos', texto: 'Gastos' },
   { id: 'ajustes', texto: 'Ajustes' }
 ]
 </script>

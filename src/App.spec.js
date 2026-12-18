@@ -4,6 +4,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import App from './App.vue'
 import { db } from './db/database.js'
+import { dbGastos, guardarTablas } from './gastos/basedatos.js'
+import { datosDeEjemplo } from '../tests/datosGastos.js'
 import { hoyISO } from './utils/fecha.js'
 
 async function montar() {
@@ -19,6 +21,7 @@ const tarjeta = (w, i) => w.findAll('.tarjeta')[i]
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((t) => t.clear()))
+  await Promise.all(dbGastos.tables.map((t) => t.clear()))
 })
 
 describe('App', () => {
@@ -128,7 +131,7 @@ describe('App', () => {
 
   it('ajustes: guarda el tamaño del vaso', async () => {
     const w = await montar()
-    await w.findAll('.tabbar button')[3].trigger('click')
+    await w.findAll('.tabbar button')[4].trigger('click')
     await w.find('form input').setValue(250)
     await w.find('form').trigger('submit')
     await vi.waitFor(() => expect(w.find('[role=status]').exists()).toBe(true))
@@ -226,5 +229,96 @@ describe('App', () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
     await w.find('.ficha .quitar').trigger('click')
     await vi.waitFor(() => expect(w.findAll('.ficha')).toHaveLength(1))
+  })
+
+  describe('pestaña Gastos', () => {
+    const irAGastos = async (w) => {
+      await w.findAll('.tabbar button')[3].trigger('click')
+      await vi.waitFor(() => expect(w.find('.gastos .menu').exists()).toBe(true))
+      await vi.waitFor(() => expect(w.find('.gastos .vacio').exists()).toBe(false))
+    }
+    const secciones = (w) => w.findAll('.gastos .menu button')
+
+    it('arranca en blanco, con menú propio y botón para volver a hábitos', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      expect(w.text()).toContain('Gestor en blanco')
+      expect(secciones(w).map((b) => b.text())).toEqual(['Hoy', 'Cargar', 'Datos'])
+      await w.find('.gastos .volver').trigger('click')
+      expect(w.find('h1').text()).toBe('Hoy')
+    })
+
+    it('carga un gasto en efectivo y aparece en lo último cargado', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      await secciones(w)[1].trigger('click')
+      expect(w.text()).not.toContain('Pago de tarjeta')
+      await w.find('input[type=number]').setValue(1500)
+      await w.find('input[type=text]').setValue('Pan')
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.text()).toContain('Lo último que cargaste'))
+      expect(w.text()).toContain('Pan')
+      expect(w.text()).toContain('$ 1.500')
+    })
+
+    it('un monto inválido no se guarda y se avisa', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      await secciones(w)[1].trigger('click')
+      expect(w.find('button.grande').attributes('disabled')).toBeDefined()
+    })
+
+    it('con datos cargados muestra comida, vencimiento y deuda; sirve el atajo y registrar lo previsto', async () => {
+      await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      expect(w.text()).toContain('Plata para comida')
+      expect(w.text()).toContain('Próximo vencimiento')
+      expect(w.text()).toContain('Deuda de tarjetas')
+      expect(w.text()).not.toContain('Gestor en blanco')
+      await w.find('.chips button').trigger('click')
+      expect(secciones(w)[1].classes()).toContain('activa')
+      expect(w.find('select').exists()).toBe(true)
+    })
+
+    it('datos: guarda tipo de cambio y plata para comida, y borra todo con confirmación', async () => {
+      await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      await secciones(w)[2].trigger('click')
+      const forms = w.findAll('form')
+      await forms[0].find('input').setValue(1300)
+      await forms[0].trigger('submit')
+      await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('Tipo de cambio guardado'))
+      vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+      await w.find('.peligro').trigger('click')
+      await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('borrados'))
+    })
+
+    it('datos: un archivo que no es Excel muestra el error y no pide reemplazar', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      await secciones(w)[2].trigger('click')
+      const input = w.find('input[type=file]')
+      Object.defineProperty(input.element, 'files', { value: [new File(['hola'], 'x.xlsx')] })
+      await input.trigger('change')
+      await vi.waitFor(() => expect(w.find('[role=alert]').exists()).toBe(true))
+      expect(w.find('.confirmar').exists()).toBe(false)
+    })
+
+    it('datos: restaurar un backup propio pide confirmar y reemplaza', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      await secciones(w)[2].trigger('click')
+      const { crearBackupGastos } = await import('./gastos/backup.js')
+      const archivo = new File([JSON.stringify(crearBackupGastos(datosDeEjemplo()))], 'g.json')
+      const input = w.findAll('input[type=file]')[1]
+      Object.defineProperty(input.element, 'files', { value: [archivo] })
+      await input.trigger('change')
+      await vi.waitFor(() => expect(w.find('.confirmar').exists()).toBe(true))
+      expect(w.find('.confirmar').text()).toContain('2 tarjetas')
+      await w.find('.confirmar .fuerte').trigger('click')
+      await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('reemplazó'))
+    })
   })
 })
