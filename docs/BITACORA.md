@@ -259,3 +259,19 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Fase 10: Mi mes, Fijos y Tarjetas (incluye crear tarjetas a mano).
   - Fase 11: simulador y deuda.
   - La carpeta `GestorGastosV2/` sigue fuera del repositorio.
+
+---
+
+## Iteración 14 — 2026-12-18 — Fase 10: gastos, Mi mes, Fijos y Tarjetas
+
+- **Rama:** `feature/fase-10-gastos-tarjetas-fijos` (desde `develop`, que ya incluye la fase 9)
+- **Qué se hizo:** se mergeó la fase 9 a `develop`. Se agregaron al menú de Gastos las secciones Mi mes (plata disponible, desglose, categorías y lista de lo cargado con borrado), Fijos (alta, edición y cambio de monto desde un mes) y Tarjetas (deuda, resúmenes, carga de resumen real, edición y alta a mano). La acción `tarjeta` de la lógica ahora también crea tarjetas y edita nombre, TEM, IVA y días de cierre y vencimiento. El menú se desplaza solo para dejar a la vista la sección activa.
+- **Decisiones tomadas (y quién las tomó):**
+  - Formulario completo para crear tarjetas a mano; Mi mes, Fijos y Tarjetas con edición desde esta fase (usuario).
+  - TEM e IVA se escriben en porcentaje y se guardan como fracción, como en la planilla original (Claude).
+  - Borrar un fijo o una tarjeta no se ofrece: se desactiva el fijo; el original tampoco las borraba (Claude, por coherencia con el original).
+- **Archivos creados/modificados:** `src/gastos/logica.js` (acción `tarjeta`), `src/components/gastos/` (`MiMes`, `Fijos`, `FormFijo`, `Tarjetas`, `FormTarjeta`, `FormResumen`, `PantallaGastos`), tests, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 276 tests, todos pasan. Coverage: 94,0% sentencias, 91,0% ramas, 89,7% funciones, 95,1% líneas (umbral 70%).
+- **Revisión:** se vio el formulario de nueva tarjeta con ancho de iPhone en el navegador del panel. No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fase 11: Simular (cuánto pagar este mes) y Deuda (proyección y cuotas por pagar).
