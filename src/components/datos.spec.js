@@ -72,6 +72,24 @@ describe('SeccionExportar', () => {
     expect(navigator.share.mock.calls[0][0].files[0].name.endsWith('.xlsx')).toBe(true)
   })
 
+  it('el tilde «Incluir peso» viene apagado y, si se activa, el archivo lleva los pesos', async () => {
+    await conDatos()
+    await db.pesos.add({ kg: 78.4, fecha: hoy, fechaHora: `${hoy}T08:00` })
+    const w = montar(SeccionExportar)
+    const tilde = w.find('.tilde input')
+    expect(tilde.element.checked).toBe(false)
+    await w.findAll('.botones button')[0].trigger('click')
+    await vi.waitFor(() => expect(w.find('.mensaje').text()).toBe('Listo.'))
+    const sin = navigator.share.mock.calls[0][0].files[0].size
+    await tilde.setValue(true)
+    await w.findAll('.botones button')[0].trigger('click')
+    await vi.waitFor(() => expect(navigator.share.mock.calls).toHaveLength(2))
+    expect(navigator.share.mock.calls[1][0].files[0].size).toBeGreaterThan(sin)
+    await w.findAll('.botones button')[1].trigger('click')
+    await vi.waitFor(() => expect(navigator.share.mock.calls).toHaveLength(3))
+    expect(navigator.share.mock.calls[2][0].files[0].name.endsWith('.xlsx')).toBe(true)
+  })
+
   it('cambia el rango con los atajos', async () => {
     const w = montar(SeccionExportar)
     await w.findAll('.atajos button')[1].trigger('click')

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { db } from '../db/database.js'
-import { armarDias, armarRegistros, leerAlimentacion, nombreArchivo, ultimosDias } from '../export/datos.js'
+import { armarDias, armarRegistros, leerAlimentacion, leerPesos, nombreArchivo, ultimosDias } from '../export/datos.js'
 import { entregarArchivo } from '../export/compartir.js'
 import { generarExcel } from '../export/excel.js'
 import { generarPdf } from '../export/pdf.js'
@@ -16,6 +16,7 @@ const ATAJOS = [
 const seleccion = ref(7)
 const desde = ref(ultimosDias(7, hoyISO()).desde)
 const hasta = ref(hoyISO())
+const incluirPeso = ref(false)
 const ocupado = ref(false)
 const mensaje = ref('')
 
@@ -43,13 +44,14 @@ async function exportar(formato) {
   try {
     const datos = await leerAlimentacion(db, desde.value, hasta.value)
     const dias = armarDias(datos, desde.value, hasta.value)
+    const pesos = incluirPeso.value ? await leerPesos(db, desde.value, hasta.value) : null
     const sinDatos = datos.comidas.length + datos.extras.length === 0
     let resultado
     if (formato === 'pdf') {
       resultado = await entregarArchivo(nombreArchivo(desde.value, hasta.value, 'pdf'),
-        generarPdf({ dias, desde: desde.value, hasta: hasta.value }), 'application/pdf')
+        generarPdf({ dias, desde: desde.value, hasta: hasta.value, pesos }), 'application/pdf')
     } else {
-      const buffer = await generarExcel({ dias, registros: armarRegistros(datos) })
+      const buffer = await generarExcel({ dias, registros: armarRegistros(datos), pesos })
       resultado = await entregarArchivo(nombreArchivo(desde.value, hasta.value, 'xlsx'), buffer,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     }
@@ -66,7 +68,8 @@ async function exportar(formato) {
 <template>
   <section class="exportar">
     <h3>Exportar para la nutricionista</h3>
-    <p class="chico">Incluye solo alimentación: comidas con su hora y los extras.</p>
+    <p class="chico">Incluye alimentación (comidas con su hora y los extras) y, si lo tildás, tu peso.</p>
+    <label class="tilde"><input v-model="incluirPeso" type="checkbox" /> Incluir peso</label>
     <div class="atajos" role="group" aria-label="Rango">
       <button v-for="a in ATAJOS" :key="a.id" type="button" :class="{ activa: seleccion === a.id }" @click="elegir(a.id)">
         {{ a.texto }}
@@ -95,6 +98,8 @@ h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .fechas label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
 .fechas input { font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--borde); background: rgba(0, 0, 0, .3); color: inherit; min-width: 0; }
+.tilde { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; min-height: 44px; }
+.tilde input { width: 22px; height: 22px; }
 .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .botones button { padding: 14px; border: 0; border-radius: 12px; background: var(--acento-fuerte); color: #fff; font: inherit; }
 .botones button:disabled { opacity: .4; }
