@@ -1,20 +1,27 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import GastosHoy from './GastosHoy.vue'
 import CargarGasto from './CargarGasto.vue'
 import GastosDatos from './GastosDatos.vue'
+import MiMes from './MiMes.vue'
+import Fijos from './Fijos.vue'
+import Tarjetas from './Tarjetas.vue'
 
 defineEmits(['volver'])
 const gastos = useGastosStore()
 
-/** Secciones del menú interno. Las próximas fases suman Mi mes, Fijos, Tarjetas, Simular y Deuda. */
+/** Secciones del menú interno. La fase 11 suma Simular y Deuda. */
 const SECCIONES = [
   { id: 'hoy', texto: 'Hoy' },
   { id: 'cargar', texto: 'Cargar' },
+  { id: 'mes', texto: 'Mi mes' },
+  { id: 'fijos', texto: 'Fijos' },
+  { id: 'tarjetas', texto: 'Tarjetas' },
   { id: 'datos', texto: 'Datos' }
 ]
 const seccion = ref('hoy')
+const menu = ref(null)
 const atajo = ref(null) // datos para precargar el formulario de Cargar
 
 function usarAtajo(a) {
@@ -26,6 +33,12 @@ function cargado() {
   seccion.value = 'hoy'
 }
 
+// Con el menú en varias pantallas, deja a la vista la sección activa.
+watch(seccion, async () => {
+  await nextTick()
+  menu.value?.querySelector('.activa')?.scrollIntoView?.({ inline: 'center', block: 'nearest' })
+})
+
 onMounted(() => { if (!gastos.listo) gastos.iniciar() })
 </script>
 
@@ -35,7 +48,7 @@ onMounted(() => { if (!gastos.listo) gastos.iniciar() })
       <button type="button" class="volver" @click="$emit('volver')">‹ Hábitos</button>
       <h1>Gastos</h1>
     </header>
-    <nav class="menu" aria-label="Menú de gastos">
+    <nav ref="menu" class="menu" aria-label="Menú de gastos">
       <button v-for="s in SECCIONES" :key="s.id" type="button" :class="{ activa: seccion === s.id }"
         :aria-current="seccion === s.id ? 'page' : undefined" @click="seccion = s.id">{{ s.texto }}</button>
     </nav>
@@ -43,6 +56,9 @@ onMounted(() => { if (!gastos.listo) gastos.iniciar() })
     <template v-else>
       <GastosHoy v-if="seccion === 'hoy'" @atajo="usarAtajo" @cargar="seccion = 'cargar'" @datos="seccion = 'datos'" />
       <CargarGasto v-else-if="seccion === 'cargar'" :atajo="atajo" @listo="cargado" />
+      <MiMes v-else-if="seccion === 'mes'" />
+      <Fijos v-else-if="seccion === 'fijos'" />
+      <Tarjetas v-else-if="seccion === 'tarjetas'" />
       <GastosDatos v-else />
     </template>
   </section>

@@ -741,8 +741,27 @@ export function aplicarCambio(db, accion, d) {
     return ['Resumenes'];
   }
   if (accion === 'tarjeta') {
-    var c = tarjetaPorId(db, d.id);
-    exigir(c, 'Tarjeta desconocida');
+    // Sin `id` se crea una tarjeta nueva; con `id` se edita la existente.
+    var c = d.id ? tarjetaPorId(db, d.id) : null;
+    if (d.id) exigir(c, 'Tarjeta desconocida');
+    else {
+      exigir(String(d.nombre || '').trim(), 'Poné un nombre');
+      c = { id: nuevoId(), nombre: '', tem: 0, iva: 0.21, plan: '', consumoEstimado: 0, diaCierre: 0, diaVto: 0, fijosDesde: '' };
+      db.Tarjetas.push(c);
+    }
+    if (d.nombre !== undefined) { exigir(String(d.nombre).trim(), 'Poné un nombre'); c.nombre = String(d.nombre).trim(); }
+    if (d.tem !== undefined) c.tem = num(montoOpcional(d.tem, 'La TEM'));
+    if (d.iva !== undefined) c.iva = num(montoOpcional(d.iva, 'El IVA'));
+    ['diaCierre', 'diaVto'].forEach(function (k) {
+      if (d[k] === undefined) return;
+      var dia = vacio(d[k]) ? 0 : Number(d[k]);
+      exigir(Number.isInteger(dia) && dia >= 0 && dia <= 31, 'El día de ' + (k === 'diaCierre' ? 'cierre' : 'vencimiento') + ' tiene que estar entre 1 y 31');
+      c[k] = dia;
+    });
+    if (d.fijosDesde !== undefined) {
+      exigir(vacio(d.fijosDesde) || /^\d{4}-\d{2}$/.test(d.fijosDesde), 'Mes inválido');
+      c.fijosDesde = d.fijosDesde;
+    }
     c.plan = planValido(d.plan);
     c.consumoEstimado = num(montoOpcional(d.consumoEstimado, 'El consumo estimado'));
     return ['Tarjetas'];
