@@ -15,8 +15,15 @@ const cargar = () => store.cargarResumenMes(ym.value.anio, ym.value.mes)
 onMounted(cargar)
 watch(ym, cargar)
 
+function total(fecha) {
+  return store.resumenMes[fecha]?.total ?? 2 + store.habitosActivos.length
+}
 function cumplidas(fecha) {
   return store.resumenMes[fecha]?.cumplidas ?? 0
+}
+/** Intensidad del color (0 a 4) según la proporción de metas cumplidas. */
+function nivel(fecha) {
+  return Math.ceil((cumplidas(fecha) * 4) / total(fecha))
 }
 function cambiarMes(delta) {
   ym.value = sumarMeses(ym.value, delta)
@@ -37,14 +44,14 @@ const esFuturo = (fecha) => fecha > hoyISO()
     <div class="grilla">
       <template v-for="(fecha, i) in celdasMes(ym.anio, ym.mes)" :key="i">
         <span v-if="!fecha" class="vacio" />
-        <button v-else type="button" class="dia" :class="['n' + cumplidas(fecha), { hoy: fecha === hoyISO() }]"
-          :disabled="esFuturo(fecha)" :aria-label="`${fecha}: ${cumplidas(fecha)} de 4 metas`"
+        <button v-else type="button" class="dia" :class="['n' + nivel(fecha), { hoy: fecha === hoyISO() }]"
+          :disabled="esFuturo(fecha)" :aria-label="`${fecha}: ${cumplidas(fecha)} de ${total(fecha)} metas`"
           @click="emit('elegir', fecha)">
           {{ Number(fecha.slice(8)) }}
         </button>
       </template>
     </div>
-    <p class="leyenda">Cada día muestra cuántas de las 4 metas cumpliste.</p>
+    <p class="leyenda">Cada día muestra cuántas metas cumpliste.</p>
   </section>
 </template>
 

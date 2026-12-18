@@ -31,8 +31,7 @@ Pendiente de confirmar: librería de tests (se propone Vitest + Vue Test Utils, 
 
 - **Alimentación:** 4 comidas diarias (desayuno, almuerzo, merienda, cena). Cada una con texto libre y autocompletado a partir de lo ya cargado. Entradas de **extras** (golosinas u otros) que **restan XP**.
 - **Agua:** meta mínima de 2 L por día. Registro con botones de vaso (tamaño configurable) y en ml libres.
-- **Caminata:** mínimo 30 minutos por día, ideal 60. Tipo: caminadora o calle.
-- **Piano:** mínimo 30 minutos por día. Dos bloques: Hanon (precalentamiento) y la pieza actual (hoy, Clair de Lune).
+- **Hábitos de minutos editables:** por defecto Caminata (30 min, opciones caminadora/calle, 1 carga con XP) y Piano (30 min, opciones Hanon y la pieza actual, 2 cargas con XP). Se pueden renombrar, cambiar de meta (rige desde hoy), cambiar las opciones, agregar y quitar desde Hoy → "Editar hábitos". Alimentación y Agua son fijos. Al quitar un hábito el historial y el XP ganado se conservan.
 - **Fecha y hora:** toda entrada toma por defecto la fecha y hora actual, y es editable. Se pueden cargar días anteriores.
 - **Gamificación:** XP, niveles, animaciones, canje de XP por premios definidos por el usuario.
 - **Exportación:** solo alimentación, para la nutricionista.

@@ -17,14 +17,8 @@ describe('formatearRegistro', () => {
   it('agua', () => {
     expect(formatearRegistro('agua', { ...base, ml: 500 }).texto).toBe('500 ml')
   })
-  it('caminata', () => {
-    expect(formatearRegistro('caminatas', { ...base, minutos: 30, tipo: 'calle' }).texto).toBe('30 min en la calle')
-    expect(formatearRegistro('caminatas', { ...base, minutos: 20, tipo: 'caminadora' }).texto).toBe('20 min en caminadora')
-  })
-  it('piano', () => {
-    expect(formatearRegistro('piano', { ...base, minutos: 10, bloque: 'hanon' }).texto).toBe('Hanon: 10 min')
-    expect(formatearRegistro('piano', { ...base, minutos: 20, bloque: 'pieza', pieza: 'Clair de Lune' }).texto)
-      .toBe('Clair de Lune: 20 min')
-    expect(formatearRegistro('piano', { ...base, minutos: 5, bloque: 'pieza' }).texto).toBe('Pieza: 5 min')
+  it('minutos con y sin opción', () => {
+    expect(formatearRegistro('minutos', { ...base, minutos: 30, opcion: 'Calle' }).texto).toBe('Calle: 30 min')
+    expect(formatearRegistro('minutos', { ...base, minutos: 20 }).texto).toBe('20 min')
   })
 })

@@ -4,15 +4,8 @@
  * balancearlo sin tocar la lógica.
  */
 
-/** Hábitos que tienen meta diaria y racha propia. */
-export const HABITOS = ['comidas', 'agua', 'caminata', 'piano']
-
-export const NOMBRES_HABITO = {
-  comidas: 'Alimentación',
-  agua: 'Agua',
-  caminata: 'Caminata',
-  piano: 'Piano'
-}
+/** Máximo de cargas por día con XP de los hábitos fijos. Los demás lo definen en `habitos.js`. */
+export const MAX_CARGAS_FIJOS = { comidas: 4, agua: 4 }
 
 export const XP = {
   carga: 50,
@@ -22,9 +15,6 @@ export const XP = {
   rachaTope: 150,
   extra: 200
 }
-
-/** Máximo de cargas por día que dan XP, para evitar farmear. */
-export const MAX_CARGAS = { comidas: 4, agua: 4, caminata: 1, piano: 2 }
 
 export const XP_POR_NIVEL = 1000
 export const NIVELES_POR_CICLO = 100

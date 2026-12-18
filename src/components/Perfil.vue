@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useJuegoStore } from '../stores/juego.js'
 import {
-  COLORES_CATEGORIA, COSTO, DESCANSO_EVENTO_DIAS, HABITOS, NOMBRES_HABITO, XP_POR_NIVEL, xpRacha
+  COLORES_CATEGORIA, COSTO, DESCANSO_EVENTO_DIAS, XP_POR_NIVEL, xpRacha
 } from '../game/reglas.js'
 import { etiquetaDia, hoyISO } from '../utils/fecha.js'
 
@@ -44,8 +44,8 @@ const textoTipo = { evento: 'Evento permitido', diaLibre: 'Día libre' }
 
     <h3>Rachas</h3>
     <ul class="rachas">
-      <li v-for="h in HABITOS" :key="h" class="panel">
-        <span>{{ NOMBRES_HABITO[h] }}</span>
+      <li v-for="h in Object.keys(e.rachas)" :key="h" class="panel">
+        <span>{{ juego.nombres[h] }}</span>
         <span class="dias">🔥 {{ e.rachas[h] }} <small>días</small></span>
         <small class="prox">+{{ xpRacha(e.rachas[h] + 1) }} XP mañana</small>
       </li>

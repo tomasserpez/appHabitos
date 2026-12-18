@@ -6,15 +6,13 @@ import SeccionExportar from './SeccionExportar.vue'
 
 const store = useRegistroStore()
 const vaso = ref(store.vasoMl)
-const pieza = ref(store.piezaActual)
 const efectos = ref(store.efectos)
 const guardado = ref(false)
-const valido = computed(() => Number(vaso.value) > 0 && pieza.value.trim().length > 0)
+const valido = computed(() => Number(vaso.value) > 0)
 
 async function guardar() {
   if (!valido.value) return
   await store.guardarConfig('vasoMl', Number(vaso.value))
-  await store.guardarConfig('piezaActual', pieza.value.trim())
   guardado.value = true
 }
 </script>
@@ -25,9 +23,6 @@ async function guardar() {
     <form class="form" @submit.prevent="guardar" @input="guardado = false">
       <label>Tamaño del vaso (ml)
         <input v-model="vaso" type="number" inputmode="numeric" min="1" />
-      </label>
-      <label>Pieza de piano actual
-        <input v-model="pieza" type="text" />
       </label>
       <label class="interruptor">
         <input v-model="efectos" type="checkbox" @change="store.guardarConfig('efectos', efectos)" />

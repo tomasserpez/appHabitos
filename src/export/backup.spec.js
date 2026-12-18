@@ -26,7 +26,7 @@ beforeEach(async () => {
 describe('crearBackup y leerBackup', () => {
   it('incluye todas las tablas y deja afuera las claves locales', async () => {
     const b = await crearBackup(base, new Date('2026-01-10T12:00:00Z'))
-    expect(b).toMatchObject({ app: 'appHabitos', version: 1, exportadoEn: '2026-01-10T12:00:00.000Z' })
+    expect(b).toMatchObject({ app: 'appHabitos', version: 2, exportadoEn: '2026-01-10T12:00:00.000Z' })
     expect(b.tablas.comidas).toHaveLength(1)
     expect(b.tablas.config.map((f) => f.clave)).toEqual(['vasoMl'])
     expect(resumenBackup(b)).toMatchObject({ comidas: 1, agua: 1, canjes: 1, extras: 0, config: 1 })
@@ -107,5 +107,28 @@ describe('evaluarRecordatorio', () => {
     expect(evaluarRecordatorio({ ultimoBackup: '2026-01-17', primerRegistro: null, hoy, dias: 3 }).recordar).toBe(true)
     expect(evaluarRecordatorio({ ultimoBackup: '2026-01-01', primerRegistro: null, hoy, descartadoHasta: hoy }).recordar).toBe(false)
     expect(evaluarRecordatorio({ ultimoBackup: '2026-01-01', primerRegistro: null, hoy, descartadoHasta: '2026-01-19' }).recordar).toBe(true)
+  })
+
+  it('convierte un backup de la versión 1 (caminatas y piano) a minutos', () => {
+    const v1 = {
+      app: 'appHabitos', version: 1,
+      tablas: {
+        caminatas: [{ id: 1, minutos: 30, tipo: 'calle', fecha: '2026-01-05', fechaHora: '2026-01-05T10:00' }],
+        piano: [
+          { id: 1, minutos: 10, bloque: 'hanon', fecha: '2026-01-05', fechaHora: '2026-01-05T11:00' },
+          { id: 2, minutos: 20, bloque: 'pieza', pieza: 'Gymnopédie', fecha: '2026-01-05', fechaHora: '2026-01-05T12:00' }
+        ],
+        config: [{ clave: 'piezaActual', valor: 'Gymnopédie' }]
+      }
+    }
+    const b = leerBackup(JSON.stringify(v1))
+    expect(b.version).toBe(2)
+    expect(b.tablas.caminatas).toBeUndefined()
+    expect(b.tablas.minutos.map((m) => [m.habitoId, m.opcion, m.minutos])).toEqual([
+      ['caminata', 'Calle', 30], ['piano', 'Hanon (precalentamiento)', 10], ['piano', 'Gymnopédie', 20]
+    ])
+    expect(b.tablas.minutos[0].id).toBeUndefined()
+    const habitos = b.tablas.config.find((f) => f.clave === 'habitos').valor
+    expect(habitos.find((h) => h.id === 'piano').opciones).toEqual(['Hanon (precalentamiento)', 'Gymnopédie'])
   })
 })
