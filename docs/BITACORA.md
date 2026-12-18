@@ -275,3 +275,20 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Revisión:** se vio el formulario de nueva tarjeta con ancho de iPhone en el navegador del panel. No se probó con el iPhone real.
 - **Pendientes / próximos pasos:**
   - Fase 11: Simular (cuánto pagar este mes) y Deuda (proyección y cuotas por pagar).
+
+---
+
+## Iteración 15 — 2026-12-18 — Fase 11: gastos, Simular y Deuda
+
+- **Rama:** `feature/fase-11-gastos-simulador-deuda` (desde `develop`, que ya incluye la fase 10)
+- **Qué se hizo:** se agregaron al menú de Gastos las secciones Simular (cuánto se puede pagar de una tarjeta en un mes, con lo que queda debiendo, el próximo resumen estimado y guardar el pago previsto) y Deuda (deuda de hoy, mes sin deuda, gráfico mes a mes con detalle, guardar o adelantar cuotas, ahorro acumulado, lista de cuotas, cambio de sueldo y compras con tarjeta). Es una copia fiel de las pantallas del gestor original, con el estilo de la app. Con esto el gestor está completo.
+- **Decisiones tomadas (y quién las tomó):**
+  - Portar todo el gestor, en etapas (usuario, al inicio).
+  - Las pantallas siguen al original; donde el original usaba solo la primera tarjeta (plan y compras estimadas en Deuda) se agregó un selector de tarjeta si hay más de una (Claude; no cambia lo que hace con una sola).
+  - Esta fase se hizo sin preguntas nuevas por ser copia del original (Claude).
+- **Archivos creados/modificados:** `src/components/gastos/` (`Simular`, `Deuda`, `PantallaGastos`), `src/App.spec.js`, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 280 tests, todos pasan. Coverage: 93,9% sentencias, 90,7% ramas, 89,3% funciones, 95,2% líneas (umbral 70%).
+- **Revisión:** se vio Deuda con datos inventados con ancho de iPhone en el navegador del panel (esos datos se borraron del navegador después). No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Probar en el iPhone: cargar el Excel real desde el selector de archivos, backup de gastos y la hoja de compartir.
+  - Nada de las fases 7 a 11 se subió a GitHub todavía.
