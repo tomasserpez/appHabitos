@@ -1,11 +1,15 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
+import { cuotasPorPagar } from '../../gastos/logica.js'
 import { diaMes, mesLargo, pesos } from '../../gastos/formato.js'
+import { hoyISO } from '../../utils/fecha.js'
 import FormTarjeta from './FormTarjeta.vue'
 import FormResumen from './FormResumen.vue'
 
 const gastos = useGastosStore()
+const cuotas = computed(() => cuotasPorPagar(gastos.db, hoyISO()))
+const cuotasDe = (t) => cuotas.value.filter((c) => c.tarjeta === t.nombre)
 const error = ref('')
 const mensaje = ref('')
 const alta = ref(false)
@@ -40,8 +44,20 @@ const estadoFila = (fila) => (fila.real ? 'real' : 'estimado')
 
     <section v-for="t in gastos.estado.tarjetas" :key="t.id" class="tarjeta-g">
       <h3>{{ t.nombre }}</h3>
-      <FormTarjeta v-if="editandoId === t.id" :tarjeta="gastos.db.Tarjetas.find((x) => x.id === t.id)"
+      <FormTarjeta v-if="editandoId === t.id" :tarjeta="gastos.db.Tarjetas.find((x) => x.id === t.id)" :simple="!gastos.avanzado"
         @guardar="guardarTarjeta" @cancelar="editandoId = ''" />
+      <template v-else-if="!gastos.avanzado">
+        <p class="grande">{{ pesos(t.deuda.actual.cuotas) }}</p>
+        <p class="chico">Cuotas del próximo resumen<template v-if="t.deuda.actual.vto"> · vence {{ diaMes(t.deuda.actual.vto) }}</template></p>
+        <ul v-if="cuotasDe(t).length" class="lista">
+          <li v-for="c in cuotasDe(t)" :key="c.nombre + c.ultima" class="fila">
+            <span>{{ c.nombre }}<small class="medio"> · termina {{ mesLargo(c.ultima) }} ({{ c.quedan === 1 ? 'queda 1 cuota' : `quedan ${c.quedan}` }})</small></span>
+            <span>{{ pesos(c.valor) }}<small class="medio"> /mes</small></span>
+          </li>
+        </ul>
+        <p v-else class="chico">No hay compras en cuotas.</p>
+        <button type="button" class="chip" @click="editandoId = t.id; alta = false">Editar tarjeta</button>
+      </template>
       <template v-else>
         <p class="grande">{{ pesos(t.deuda.deuda) }}</p>
         <p class="chico">
@@ -71,7 +87,7 @@ const estadoFila = (fila) => (fila.real ? 'real' : 'estimado')
 
     <section v-if="alta" class="tarjeta-g">
       <h3>Nueva tarjeta</h3>
-      <FormTarjeta @guardar="guardarTarjeta" @cancelar="alta = false" />
+      <FormTarjeta :simple="!gastos.avanzado" @guardar="guardarTarjeta" @cancelar="alta = false" />
       <button type="button" class="chip" @click="alta = false">Cancelar</button>
     </section>
     <button v-else type="button" class="agregar" @click="alta = true; editandoId = ''">Agregar tarjeta</button>

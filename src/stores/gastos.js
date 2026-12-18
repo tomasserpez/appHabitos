@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import {
   TABLAS_GASTOS, borrarTodo, dbEnBlanco, dbGastos, guardarTablas, hayDatos, leerTodo
 } from '../gastos/basedatos.js'
 import { aplicarCambio, armarEstado, mesDe } from '../gastos/logica.js'
+import { esAvanzado } from '../gastos/modo.js'
 import { hoyISO } from '../utils/fecha.js'
 
 const clonar = (x) => JSON.parse(JSON.stringify(x))
@@ -22,6 +23,8 @@ export function crearStoreGastos(base = dbGastos) {
     const mes = ref('')
     const listo = ref(false)
     const errorCalculo = ref('')
+    /** ¿Están habilitadas las funciones de deuda (Simular, Deuda, arrastres)? Solo con un Excel cargado. */
+    const avanzado = computed(() => esAvanzado(db.value))
 
     /** Vuelve a calcular lo que muestra la pantalla. */
     function recalcular() {
@@ -84,7 +87,7 @@ export function crearStoreGastos(base = dbGastos) {
       await reemplazar(dbEnBlanco(hoyISO()))
     }
 
-    return { db, estado, mes, listo, errorCalculo, iniciar, irAMes, cambiar, reemplazar, vaciar }
+    return { db, estado, mes, listo, errorCalculo, avanzado, iniciar, irAMes, cambiar, reemplazar, vaciar }
   })
 }
 
