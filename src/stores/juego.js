@@ -1,12 +1,12 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { db } from '../db/database.js'
 import { simular } from '../game/simulador.js'
-import { HABITOS } from '../game/reglas.js'
+import { HABITOS_POR_DEFECTO, nombresDe } from '../utils/habitos.js'
 import { hoyISO, sumarDias } from '../utils/fecha.js'
 import { resumenPorDia } from '../utils/resumen.js'
 
-const TABLAS = ['comidas', 'extras', 'agua', 'caminatas', 'piano']
+const TABLAS = ['comidas', 'extras', 'agua', 'minutos']
 
 /**
  * Store del juego: calcula XP, nivel, rachas y tokens a partir de todos los
@@ -20,23 +20,27 @@ export function crearStoreJuego(base = db) {
     const celebraciones = ref([])
     const novedades = ref({ escudos: [], perdidas: [] })
     const vistoHasta = ref(null)
+    const habitos = ref(HABITOS_POR_DEFECTO)
+    /** Nombre de cada hábito por id (incluye los que ya se quitaron). */
+    const nombres = computed(() => nombresDe(habitos.value))
     let resumen = {}
 
     async function leer() {
       const listas = await Promise.all(TABLAS.map((t) => base[t].toArray()))
-      resumen = resumenPorDia(Object.fromEntries(TABLAS.map((t, i) => [t, listas[i]])))
+      habitos.value = (await base.config.get('habitos'))?.valor ?? HABITOS_POR_DEFECTO
+      resumen = resumenPorDia(Object.fromEntries(TABLAS.map((t, i) => [t, listas[i]])), habitos.value)
       canjes.value = await base.canjes.toArray()
     }
 
     function calcular() {
-      return simular({ resumen, canjes: canjes.value, hoy: hoyISO() })
+      return simular({ resumen, canjes: canjes.value, hoy: hoyISO(), habitos: habitos.value })
     }
 
     /** Compara el estado anterior con el nuevo y encola las celebraciones. */
     function celebrar(antes, ahora) {
       const nuevas = []
       if (ahora.xp > antes.xp) nuevas.push({ tipo: 'xp', cantidad: ahora.xp - antes.xp })
-      for (const h of HABITOS) {
+      for (const h of Object.keys(ahora.metasHoy)) {
         if (ahora.metasHoy[h] && !antes.metasHoy[h]) nuevas.push({ tipo: 'meta', habito: h })
       }
       if (ahora.categoriaIdx > antes.categoriaIdx) nuevas.push({ tipo: 'categoria', categoria: ahora.categoria })
@@ -132,7 +136,7 @@ export function crearStoreJuego(base = db) {
     }
 
     return {
-      estado, canjes, celebraciones, novedades, vistoHasta,
+      estado, canjes, nombres, habitos, celebraciones, novedades, vistoHasta,
       recalcular, iniciar, marcarVisto, rechazarEscudo, canjear, quitarCanje, siguienteCelebracion
     }
   })

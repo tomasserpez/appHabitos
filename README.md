@@ -10,8 +10,7 @@ Fases 1 a 6 hechas: registro de hábitos, historial, edición, ajustes, gamifica
 
 - Alimentación: 4 comidas diarias y extras.
 - Agua: mínimo 2 L por día.
-- Caminata: mínimo 30 min por día.
-- Piano: mínimo 30 min por día (Hanon y la pieza actual).
+- Caminata y Piano (por defecto, 30 min por día): son hábitos editables. Desde Hoy → "Editar hábitos" se renombran, se cambia la meta, se agregan o se quitan. Alimentación y Agua son fijos.
 
 ## Tecnología
 

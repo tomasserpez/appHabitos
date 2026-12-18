@@ -121,3 +121,12 @@ Ver el análisis de balance en la iteración 3 de `docs/BITACORA.md`.
 - Premios canjeables y su costo.
 - Confirmación de librerías (Pinia, Dexie, jsPDF, SheetJS, Vitest).
 - Creación del repositorio remoto en GitHub.
+
+
+## Fase 7 en adelante: hábitos editables, medicación y gastos
+
+Pedido del usuario (2026-12-17) y decisiones tomadas:
+
+- **Hábitos editables (fase 7):** en Hoy, botón "Editar hábitos". Alimentación y Agua fijos; los demás se renombran, cambian de meta y de opciones, se agregan y se quitan. Al cambiar la meta rige desde hoy (los días pasados conservan la suya). Al quitar un hábito se conserva el historial y el XP ganado; un hábito nuevo empieza con racha 0. Cargas con XP por día: 1 por defecto, editable de 1 a 4 (caminata 1, piano 2). Caminata y piano pasan a la tabla `minutos` (campo `habitoId`) con migración automática de la base y de los backups viejos.
+- **Medicación (fase 8):** medicamentos con dosis y horarios; en Hoy se marca "Tomada" y queda la hora real, editable. Solo registro: no suma XP ni entra en rachas ni en el día perfecto.
+- **Gestor de gastos (fases 9 en adelante):** portar todo el gestor actual (Google Apps Script) a la app, en etapas: base y carga, tarjetas y fijos, simulador y deuda. Va en una quinta pestaña "Gastos" con su propio menú interno. Los datos se cargan desde el celular con el Excel de Google Sheets; sin archivo, el gestor arranca en blanco y se configura a mano. Los gastos quedan fuera del backup de hábitos y tienen backup propio. El estilo es el mismo de la app. La carpeta `GestorGastosV2/` del usuario tiene datos financieros reales: está en `.gitignore` y nunca se sube al repositorio.

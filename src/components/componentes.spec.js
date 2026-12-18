@@ -91,15 +91,15 @@ describe('FormAgua', () => {
 })
 
 describe('FormMinutos', () => {
-  const opciones = [{ valor: 'a', texto: 'A' }, { valor: 'b', texto: 'B' }]
+  const opciones = ['A', 'B']
   it('usa atajos y guarda', async () => {
     const w = mount(FormMinutos, { props: { opciones, fechaHoraInicial: FH } })
     await w.find('form').trigger('submit')
     expect(w.emitted('guardar')).toBeUndefined()
     await w.findAll('.atajos button')[2].trigger('click')
-    await w.find('select').setValue('b')
+    await w.find('select').setValue('B')
     await w.find('form').trigger('submit')
-    expect(w.emitted('guardar')[0][0]).toEqual({ minutos: 30, opcion: 'b', fechaHora: FH })
+    expect(w.emitted('guardar')[0][0]).toEqual({ minutos: 30, opcion: 'B', fechaHora: FH })
   })
   it('el cronómetro completa los minutos', async () => {
     vi.useFakeTimers()
@@ -142,10 +142,19 @@ describe('formularios en modo edición', () => {
     expect(w.emitted('guardar')[0][0]).toEqual({ ml: 330, fechaHora: FH2 })
   })
   it('FormMinutos precarga minutos y opción', async () => {
-    const opciones = [{ valor: 'hanon', texto: 'H' }, { valor: 'pieza', texto: 'P' }]
-    const w = mount(FormMinutos, { props: { opciones, fechaHoraInicial: FH, registro: { bloque: 'pieza', minutos: 25, fechaHora: FH2 } } })
+    const opciones = ['Hanon', 'Pieza']
+    const w = mount(FormMinutos, { props: { opciones, fechaHoraInicial: FH, registro: { opcion: 'Pieza', minutos: 25, fechaHora: FH2 } } })
     await w.find('form').trigger('submit')
-    expect(w.emitted('guardar')[0][0]).toEqual({ minutos: 25, opcion: 'pieza', fechaHora: FH2 })
+    expect(w.emitted('guardar')[0][0]).toEqual({ minutos: 25, opcion: 'Pieza', fechaHora: FH2 })
+  })
+  it('FormMinutos sin opciones no muestra selector y conserva una opción que ya no existe', async () => {
+    const sin = mount(FormMinutos, { props: { fechaHoraInicial: FH } })
+    expect(sin.find('select').exists()).toBe(false)
+    await sin.findAll('.atajos button')[0].trigger('click')
+    await sin.find('form').trigger('submit')
+    expect(sin.emitted('guardar')[0][0]).toEqual({ minutos: 10, opcion: null, fechaHora: FH })
+    const vieja = mount(FormMinutos, { props: { opciones: ['Nueva'], fechaHoraInicial: FH, registro: { opcion: 'Vieja', minutos: 5, fechaHora: FH2 } } })
+    expect(vieja.findAll('option').map((o) => o.text())).toEqual(['Vieja', 'Nueva'])
   })
 })
 

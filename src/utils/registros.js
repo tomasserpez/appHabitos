@@ -4,7 +4,7 @@ const TEXTO_COMIDA = { desayuno: 'Desayuno', almuerzo: 'Almuerzo', merienda: 'Me
 
 /**
  * Convierte un registro en un texto para mostrar en listas.
- * @param {'comidas'|'extras'|'agua'|'caminatas'|'piano'} tabla
+ * @param {'comidas'|'extras'|'agua'|'minutos'} tabla
  * @param {object} r Registro guardado.
  * @returns {{id:number, hora:string, texto:string}}
  */
@@ -17,11 +17,8 @@ export function formatearRegistro(tabla, r) {
     texto = `Extra: ${r.descripcion}${donde}`
   } else if (tabla === 'agua') {
     texto = `${r.ml} ml`
-  } else if (tabla === 'caminatas') {
-    texto = `${r.minutos} min en ${r.tipo === 'calle' ? 'la calle' : 'caminadora'}`
   } else {
-    const que = r.bloque === 'hanon' ? 'Hanon' : r.pieza || 'Pieza'
-    texto = `${que}: ${r.minutos} min`
+    texto = r.opcion ? `${r.opcion}: ${r.minutos} min` : `${r.minutos} min`
   }
   return { id: r.id, hora: horaDe(r.fechaHora), texto }
 }

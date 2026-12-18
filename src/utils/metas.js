@@ -1,18 +1,10 @@
 /** Tipos de comida del día, en orden. */
 export const COMIDAS = ['desayuno', 'almuerzo', 'merienda', 'cena']
 
-export const TIPOS_CAMINATA = [
-  { valor: 'caminadora', texto: 'Caminadora' },
-  { valor: 'calle', texto: 'Calle' }
-]
-
-/** Metas diarias mínimas definidas por el usuario. */
+/** Metas diarias fijas (alimentación y agua). Las de los demás hábitos viven en `habitos.js`. */
 export const META = {
   comidas: 4,
-  aguaMl: 2000,
-  caminataMin: 30,
-  caminataIdealMin: 60,
-  pianoMin: 30
+  aguaMl: 2000
 }
 
 /**

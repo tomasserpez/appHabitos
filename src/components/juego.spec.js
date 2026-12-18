@@ -22,8 +22,8 @@ async function perfecto(fecha) {
     await db.comidas.add({ tipo, descripcion: 'x', fecha, fechaHora: `${fecha}T10:00` })
   }
   await db.agua.add({ ml: 2000, fecha, fechaHora: `${fecha}T10:00` })
-  await db.caminatas.add({ minutos: 30, tipo: 'calle', fecha, fechaHora: `${fecha}T10:00` })
-  await db.piano.add({ minutos: 30, bloque: 'hanon', fecha, fechaHora: `${fecha}T10:00` })
+  await db.minutos.add({ habitoId: 'caminata', minutos: 30, opcion: 'Calle', fecha, fechaHora: `${fecha}T10:00` })
+  await db.minutos.add({ habitoId: 'piano', minutos: 30, opcion: 'Hanon (precalentamiento)', fecha, fechaHora: `${fecha}T10:00` })
 }
 
 let pinia, juego
@@ -150,7 +150,7 @@ describe('NovedadesHost', () => {
       await db.comidas.add({ tipo, descripcion: 'x', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     }
     await db.agua.add({ ml: 2000, fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
-    await db.caminatas.add({ minutos: 30, tipo: 'calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
+    await db.minutos.add({ habitoId: 'caminata', minutos: 30, opcion: 'Calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     await db.config.put({ clave: 'vistoHasta', valor: D(-2) })
     await juego.iniciar()
     const w = montar(NovedadesHost)
@@ -168,7 +168,7 @@ describe('NovedadesHost', () => {
       await db.comidas.add({ tipo, descripcion: 'x', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     }
     await db.agua.add({ ml: 2000, fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
-    await db.caminatas.add({ minutos: 30, tipo: 'calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
+    await db.minutos.add({ habitoId: 'caminata', minutos: 30, opcion: 'Calle', fecha: D(-1), fechaHora: `${D(-1)}T10:00` })
     await db.config.put({ clave: 'vistoHasta', valor: D(-2) })
     await juego.iniciar()
     const w = montar(NovedadesHost)

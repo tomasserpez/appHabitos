@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useJuegoStore } from '../stores/juego.js'
-import { COSTO, NOMBRES_HABITO } from '../game/reglas.js'
+import { COSTO } from '../game/reglas.js'
 import { etiquetaDia } from '../utils/fecha.js'
 import AgujeroNegro from './AgujeroNegro.vue'
 
@@ -48,7 +48,7 @@ function siguientePerdida() {
       <ul>
         <li v-for="e in escudos" :key="e.fecha + e.categoria">
           <span>
-            Racha de <strong>{{ NOMBRES_HABITO[e.categoria] }}</strong> ({{ e.valor }} días),
+            Racha de <strong>{{ juego.nombres[e.categoria] ?? e.categoria }}</strong> ({{ e.valor }} días),
             {{ etiquetaDia(e.fecha) }}. −{{ COSTO.escudo }} tokens
           </span>
           <button type="button" class="deshacer" @click="deshacer(e)">Deshacer</button>
@@ -58,7 +58,7 @@ function siguientePerdida() {
     </section>
   </div>
   <AgujeroNegro v-if="perdidaActual" :key="perdidaActual.fecha + perdidaActual.categoria"
-    :habito="NOMBRES_HABITO[perdidaActual.categoria]" :valor="perdidaActual.valor" :efectos="efectos"
+    :habito="juego.nombres[perdidaActual.categoria]" :valor="perdidaActual.valor" :efectos="efectos"
     @fin="siguientePerdida" />
 </template>
 

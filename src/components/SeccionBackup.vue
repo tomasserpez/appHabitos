@@ -98,7 +98,7 @@ async function guardarDias() {
         <h4>Restaurar backup</h4>
         <p class="chico">
           El archivo tiene {{ resumen.comidas }} comidas, {{ resumen.extras }} extras, {{ resumen.agua }} registros de agua,
-          {{ resumen.caminatas }} caminatas, {{ resumen.piano }} de piano y {{ resumen.canjes }} premios.
+          {{ resumen.minutos }} registros de minutos y {{ resumen.canjes }} premios.
         </p>
         <button type="button" class="peligro" @click="restaurar('reemplazar')">
           Reemplazar todo

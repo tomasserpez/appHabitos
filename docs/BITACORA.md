@@ -199,3 +199,25 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Tests y coverage:** el workflow corrió los tests con coverage antes del build y pasó (local: 171 tests, 97% de coverage).
 - **Pendientes / próximos pasos:**
   - Instalar la app en el iPhone desde Safari ("Agregar a pantalla de inicio") y probar ícono, batería con el fondo animado, hoja de compartir, exportación y restauración de backup.
+
+---
+
+## Iteración 11 — 2026-12-17 — Fase 7: hábitos editables
+
+- **Rama:** `feature/fase-7-modulos` (desde `develop`)
+- **Qué se hizo:** se agregó la pantalla "Editar hábitos" en Hoy. Caminata y piano dejaron de ser fijos: ahora son hábitos de minutos con nombre, meta, opciones y cargas con XP editables, y se pueden agregar y quitar otros. La base pasó a la versión 5 con una tabla `minutos` y migración automática de las tablas `caminatas` y `piano`; los backups de la versión 1 se convierten al leerlos. El simulador del juego recibe la lista de hábitos y evalúa cada día con los hábitos y la meta que había ese día. Se quitó el ajuste "Pieza de piano actual" (ahora es una opción del hábito Piano). El calendario cuenta las metas del día según los hábitos activos. Se agregó `GestorGastosV2/` a `.gitignore` antes de cualquier otra cosa, porque tiene datos financieros reales.
+- **Decisiones tomadas (y quién las tomó):**
+  - Renombrar, cambiar meta y agregar/quitar hábitos; Alimentación y Agua fijos (usuario).
+  - Al reemplazar un hábito se conserva el historial viejo con su nombre original (usuario).
+  - La meta nueva rige desde hoy en adelante (usuario).
+  - Cargas con XP: 1 por defecto, editables de 1 a 4 (usuario).
+  - Medicación solo como registro, sin XP (usuario); gestor de gastos completo y por etapas, en una pestaña, con Excel de Sheets, backup propio y datos fuera del repositorio (usuario).
+  - Quitar un hábito lo marca con fecha de fin en vez de borrarlo, y renombrar es solo cosmético porque el id no cambia (Claude).
+  - Backup en formato versión 2; se pueden restaurar los de la versión 1 (Claude).
+- **Archivos creados/modificados:** `src/utils/habitos.js`, `src/utils/resumen.js`, `src/utils/metas.js`, `src/game/simulador.js`, `src/game/reglas.js`, `src/db/database.js`, `src/stores/` (`registro`, `juego`, `datos`), `src/export/backup.js`, `src/components/` (`EditorHabitos`, `FormHabito`, `FormMinutos`, `Calendario`, `Ajustes`, `Perfil`, `CelebracionHost`, `NovedadesHost`, `SeccionBackup`), `src/App.vue`, tests, `.gitignore`, `CLAUDE.md`, `README.md`, `docs/PLAN.md`.
+- **Tests y coverage:** 193 tests, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%). Incluye tests de migración de la base y de backups viejos.
+- **Revisión:** se vio la pantalla "Editar hábitos" con ancho de iPhone en el navegador del panel. No se probó la migración con los datos reales del iPhone.
+- **Pendientes / próximos pasos:**
+  - Fase 8: medicación.
+  - Fases 9 en adelante: gestor de gastos por etapas.
+  - Antes de publicar, probar en el iPhone que la migración conserva caminatas y piano.

@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { formatoCronometro, segundosAMinutos } from '../utils/cronometro.js'
 
 const props = defineProps({
-  opciones: { type: Array, required: true },
+  /** Opciones de texto del hábito (por ejemplo "Calle"); si no hay, no se muestra el selector. */
+  opciones: { type: Array, default: () => [] },
   etiquetaOpcion: { type: String, default: 'Tipo' },
   fechaHoraInicial: { type: String, required: true },
   /** Registro a editar; si no viene, el formulario es de alta. */
@@ -12,7 +13,11 @@ const props = defineProps({
 const emit = defineEmits(['guardar'])
 
 const ATAJOS = [10, 15, 30]
-const opcion = ref(props.registro?.tipo ?? props.registro?.bloque ?? props.opciones[0].valor)
+const opcion = ref(props.registro?.opcion ?? props.opciones[0] ?? null)
+// Si se edita un registro con una opción que ya no existe en el hábito, se sigue mostrando.
+const lista = computed(() => (opcion.value && !props.opciones.includes(opcion.value)
+  ? [opcion.value, ...props.opciones]
+  : props.opciones))
 const minutos = ref(props.registro?.minutos ?? null)
 const fechaHora = ref(props.registro?.fechaHora ?? props.fechaHoraInicial)
 const valido = computed(() => Number(minutos.value) > 0)
@@ -49,9 +54,9 @@ function guardar() {
 
 <template>
   <form class="form" @submit.prevent="guardar">
-    <label>{{ etiquetaOpcion }}
+    <label v-if="lista.length">{{ etiquetaOpcion }}
       <select v-model="opcion">
-        <option v-for="o in opciones" :key="o.valor" :value="o.valor">{{ o.texto }}</option>
+        <option v-for="o in lista" :key="o" :value="o">{{ o }}</option>
       </select>
     </label>
     <div class="cronometro">
