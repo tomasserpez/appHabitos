@@ -4,6 +4,7 @@ import { useGastosStore } from '../../stores/gastos.js'
 import { leerExcelGastos, resumenDeDatos } from '../../gastos/excel.js'
 import { crearBackupGastos, leerBackupGastos } from '../../gastos/backup.js'
 import { config } from '../../gastos/logica.js'
+import { conAvanzado } from '../../gastos/modo.js'
 import { entregarArchivo } from '../../export/compartir.js'
 import { hoyISO } from '../../utils/fecha.js'
 
@@ -13,6 +14,7 @@ const error = ref('')
 // shallowRef: IndexedDB no puede clonar los proxies reactivos de Vue.
 const pendiente = shallowRef(null) // datos leídos, esperando confirmar el reemplazo
 const origen = ref('')
+const esExcel = ref(false)
 const cuenta = ref(null)
 const tipoCambio = ref(config(gastos.db, 'tipoCambio') || '')
 const reserva = ref(config(gastos.db, 'reservaComida') || '')
@@ -38,6 +40,7 @@ async function elegirExcel(e) {
   try {
     pendiente.value = await leerExcelGastos(archivo)
     origen.value = 'el Excel'
+    esExcel.value = true
     cuenta.value = resumenDeDatos(pendiente.value)
   } catch (err) {
     error.value = err.message
@@ -52,6 +55,7 @@ async function elegirBackup(e) {
   try {
     pendiente.value = leerBackupGastos(await leerComoTexto(archivo))
     origen.value = 'el backup'
+    esExcel.value = false
     cuenta.value = resumenDeDatos(pendiente.value)
   } catch (err) {
     error.value = err.message
@@ -60,7 +64,8 @@ async function elegirBackup(e) {
 
 async function confirmar() {
   try {
-    await gastos.reemplazar(pendiente.value)
+    // Cargar un Excel habilita las funciones de deuda; un backup conserva lo que tenía.
+    await gastos.reemplazar(esExcel.value ? conAvanzado(pendiente.value) : pendiente.value)
     mensaje.value = 'Datos cargados. Lo anterior se reemplazó.'
     tipoCambio.value = config(gastos.db, 'tipoCambio') || ''
     reserva.value = config(gastos.db, 'reservaComida') || ''

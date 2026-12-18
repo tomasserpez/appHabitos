@@ -308,3 +308,20 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Revisión:** se vio la hoja de peso con ancho de iPhone en el navegador del panel (con pesajes de prueba, borrados después). No se abrió el PDF ni el Excel exportados con peso, ni se probó en el iPhone real.
 - **Pendientes / próximos pasos:**
   - Probar en el iPhone la exportación con el tilde y abrir el Excel en Numbers o Excel.
+
+---
+
+## Iteración 17 — 2026-12-18 — Fase 13: gastos en modo simple
+
+- **Rama:** `feature/gastos-modo-simple` (desde `develop`)
+- **Qué se hizo:** como la app se va a compartir, todo lo que da a entender deuda queda oculto salvo que se cargue un Excel de gastos. Sin Excel no aparecen Simular ni Deuda, la tarjeta de deuda ni el próximo vencimiento en Hoy, los avisos de resúmenes, el pago de tarjeta en Cargar, el sobrante del mes anterior y el pago de tarjetas en Mi mes, ni los saldos, intereses y resúmenes en Tarjetas. La plata del mes se calcula sin arrastres. Tarjetas queda para las cuotas: se crea con nombre y días de cierre y vencimiento y muestra las cuotas pendientes. Al cargar un Excel se guarda una marca en la configuración de gastos y se habilita todo; el backup de gastos conserva la marca.
+- **Decisiones tomadas (y quién las tomó):**
+  - Se habilita al cargar un Excel de gastos; Tarjetas y cuotas quedan, sin deuda; se oculta todo lo de deuda y arrastre en Hoy y Mi mes (usuario).
+  - Sin Excel, «Mi mes» descuenta las cuotas, compras y servicios con tarjeta del resumen que vence ese mes (Claude).
+  - Restaurar un backup de gastos conserva lo que tenía: uno hecho sin la marca no habilita las funciones de deuda (Claude).
+- **Archivos creados/modificados:** `src/gastos/modo.js` y su test, `src/stores/gastos.js`, `src/components/gastos/` (`PantallaGastos`, `GastosHoy`, `CargarGasto`, `MiMes`, `Tarjetas`, `FormTarjeta`, `GastosDatos`), `src/App.spec.js`, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 313 tests, todos pasan. Coverage: 94,1% sentencias, 90,9% ramas, 89,8% funciones, 95,3% líneas (umbral 70%).
+- **Revisión:** ver pendientes.
+- **Pendientes / próximos pasos:**
+  - Quien ya tenga datos de gastos cargados sin la marca (por ejemplo desde un backup anterior) los ve en modo simple hasta cargar el Excel de nuevo.
+  - Probar en el iPhone que, con el Excel propio cargado, todo vuelve a aparecer.

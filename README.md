@@ -4,7 +4,7 @@ App web (PWA) personal para llevar hábitos diarios con gamificación tipo RPG. 
 
 ## Estado
 
-Fases 1 a 12 hechas (la 12 es el registro de peso; de la 9 a la 11, el gestor de gastos completo: carga, Mi mes, Fijos, Tarjetas, Simular y Deuda): registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
+Fases 1 a 13 hechas (la 13 es el modo simple de gastos; la 12 es el registro de peso; de la 9 a la 11, el gestor de gastos completo: carga, Mi mes, Fijos, Tarjetas, Simular y Deuda): registro de hábitos, historial, edición, ajustes, gamificación (XP, niveles, rachas, tokens), temática espacial, exportación a PDF y Excel, y backup con recordatorio. Ícono de agujero negro tragando una estrella (`public/icono.svg`; los PNG se regeneran con `scripts/generar-iconos.sh`, solo macOS). Ver `docs/PLAN.md` para el plan y `docs/BITACORA.md` para el historial de iteraciones.
 
 ## Hábitos
 
@@ -15,7 +15,7 @@ Fases 1 a 12 hechas (la 12 es el registro de peso; de la 9 a la 11, el gestor de
 
 ## Gastos
 
-La pestaña "Gastos" es un gestor de gastos con su propio menú. Sus datos no vienen con la app: se cargan desde el teléfono con el Excel de Google Sheets (Datos → Elegir Excel) o se empieza en blanco. Viven en una base aparte de la de hábitos, con backup y borrado propios. Cálculos en `src/gastos/logica.js`, pantallas en `src/components/gastos/`, datos de prueba inventados en `tests/datosGastos.js`.
+La pestaña "Gastos" es un gestor de gastos con su propio menú. Sus datos no vienen con la app: se cargan desde el teléfono con el Excel de Google Sheets (Datos → Elegir Excel) o se empieza en blanco. Viven en una base aparte de la de hábitos, con backup y borrado propios. Las funciones de deuda (Simular, Deuda, arrastres y saldos de tarjeta) están ocultas hasta cargar un Excel de gastos; sin Excel queda un gestor simple con cuotas. Cálculos en `src/gastos/logica.js`, pantallas en `src/components/gastos/`, datos de prueba inventados en `tests/datosGastos.js`.
 
 ## Tecnología
 

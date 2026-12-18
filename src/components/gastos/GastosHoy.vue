@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import { previstosPendientes } from '../../gastos/logica.js'
 import { diaMes, importe, mesLargo, pesos } from '../../gastos/formato.js'
+import { avisosSimples } from '../../gastos/modo.js'
 import { hoyISO } from '../../utils/fecha.js'
 
 const emit = defineEmits(['atajo', 'cargar', 'datos'])
@@ -10,7 +11,7 @@ const gastos = useGastosStore()
 const error = ref('')
 
 const panel = computed(() => gastos.estado?.panelHoy)
-const avisos = computed(() => gastos.estado?.avisos ?? [])
+const avisos = computed(() => (gastos.avanzado ? gastos.estado?.avisos ?? [] : avisosSimples(gastos.estado?.avisos ?? [])))
 const previstos = computed(() => previstosPendientes(gastos.db, hoyISO()))
 const enBlanco = computed(() => gastos.db.Tarjetas.length === 0 && gastos.db.Movimientos.length === 0 && gastos.db.Fijos.length === 0)
 
@@ -49,7 +50,7 @@ async function registrar(p) {
       </p>
     </div>
 
-    <div v-if="panel.vencimiento" class="tarjeta-g">
+    <div v-if="gastos.avanzado && panel.vencimiento" class="tarjeta-g">
       <h2>Próximo vencimiento</h2>
       <p class="grande">{{ pesos(panel.vencimiento.monto) }}</p>
       <p class="chico">
@@ -58,7 +59,7 @@ async function registrar(p) {
       </p>
     </div>
 
-    <div v-if="gastos.estado.deudaTotal > 0" class="tarjeta-g">
+    <div v-if="gastos.avanzado && gastos.estado.deudaTotal > 0" class="tarjeta-g">
       <h2>Deuda de tarjetas</h2>
       <p class="grande">{{ pesos(gastos.estado.deudaTotal) }}</p>
       <p v-if="panel.deuda.libre" class="chico">Libre estimado: {{ mesLargo(panel.deuda.libre) }}</p>

@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import GastosHoy from './GastosHoy.vue'
 import CargarGasto from './CargarGasto.vue'
@@ -14,7 +14,7 @@ defineEmits(['volver'])
 const gastos = useGastosStore()
 
 /** Secciones del menú interno. */
-const SECCIONES = [
+const TODAS = [
   { id: 'hoy', texto: 'Hoy' },
   { id: 'cargar', texto: 'Cargar' },
   { id: 'mes', texto: 'Mi mes' },
@@ -25,6 +25,8 @@ const SECCIONES = [
   { id: 'datos', texto: 'Datos' }
 ]
 const seccion = ref('hoy')
+/** Simular y Deuda solo aparecen con un Excel cargado. */
+const SECCIONES = computed(() => TODAS.filter((s) => gastos.avanzado || !['simular', 'deuda'].includes(s.id)))
 const menu = ref(null)
 const atajo = ref(null) // datos para precargar el formulario de Cargar
 
@@ -63,8 +65,8 @@ onMounted(() => { if (!gastos.listo) gastos.iniciar() })
       <MiMes v-else-if="seccion === 'mes'" />
       <Fijos v-else-if="seccion === 'fijos'" />
       <Tarjetas v-else-if="seccion === 'tarjetas'" />
-      <Simular v-else-if="seccion === 'simular'" />
-      <Deuda v-else-if="seccion === 'deuda'" />
+      <Simular v-else-if="seccion === 'simular' && gastos.avanzado" />
+      <Deuda v-else-if="seccion === 'deuda' && gastos.avanzado" />
       <GastosDatos v-else />
     </template>
   </section>
