@@ -4,7 +4,7 @@ import { HABITOS_POR_DEFECTO } from '../utils/habitos.js'
 /**
  * Crea la base de datos local (IndexedDB) con sus tablas.
  * Los hábitos de minutos (caminata, piano y los que agregue el usuario) comparten
- * la tabla `minutos`. Cada registro guarda `fechaHora` (AAAA-MM-DDTHH:mm, hora local) y `fecha`
+ * la tabla `minutos`; la medicación usa `medicamentos` (qué se toma y cuándo) y `tomas` (lo tomado). Cada registro guarda `fechaHora` (AAAA-MM-DDTHH:mm, hora local) y `fecha`
  * (AAAA-MM-DD, indexada) para consultar por día.
  * @param {string} [nombre]
  * @returns {Dexie}
@@ -69,6 +69,16 @@ export function crearDB(nombre = 'appHabitos') {
     piano: null,
     canjes: '++id, fecha, tipo',
     minutos: '++id, fecha, habitoId'
+  })
+  db.version(6).stores({
+    config: 'clave',
+    comidas: '++id, fecha, tipo',
+    extras: '++id, fecha',
+    agua: '++id, fecha',
+    canjes: '++id, fecha, tipo',
+    minutos: '++id, fecha, habitoId',
+    medicamentos: '++id',
+    tomas: '++id, fecha, medicamentoId'
   })
   return db
 }

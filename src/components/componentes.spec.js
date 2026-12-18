@@ -28,7 +28,7 @@ describe('TarjetaHabito', () => {
 
 describe('HojaCarga', () => {
   it('emite cerrar con el botón y con el fondo', async () => {
-    const w = mount(HojaCarga, { props: { titulo: 'T' }, slots: { default: '<p>hola</p>' } })
+    const w = mount(HojaCarga, { props: { titulo: 'T' }, slots: { default: '<p>hola</p>' }, global: { stubs: { teleport: true } } })
     expect(w.text()).toContain('hola')
     await w.find('.cerrar').trigger('click')
     await w.find('.fondo').trigger('click')

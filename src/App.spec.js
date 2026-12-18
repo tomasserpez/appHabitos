@@ -4,12 +4,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import App from './App.vue'
 import { db } from './db/database.js'
+import { hoyISO } from './utils/fecha.js'
 
 async function montar() {
   const pinia = createPinia()
   setActivePinia(pinia)
-  const w = mount(App, { global: { plugins: [pinia] } })
+  const w = mount(App, { global: { plugins: [pinia], stubs: { teleport: true } } })
   await flushPromises()
+  // Deja terminar la carga inicial (se lee de IndexedDB) antes de que el test escriba.
+  await new Promise((r) => setTimeout(r, 40))
   return w
 }
 const tarjeta = (w, i) => w.findAll('.tarjeta')[i]
@@ -19,10 +22,10 @@ beforeEach(async () => {
 })
 
 describe('App', () => {
-  it('muestra el día y las cuatro tarjetas en cero', async () => {
+  it('muestra el día y las cinco tarjetas en cero', async () => {
     const w = await montar()
     expect(w.find('h1').text()).toBe('Hoy')
-    expect(w.findAll('.tarjeta')).toHaveLength(4)
+    expect(w.findAll('.tarjeta')).toHaveLength(5)
     expect(w.text()).toContain('0 de 2000 ml')
     expect(w.find('button[aria-label="Día siguiente"]').attributes('disabled')).toBeDefined()
   })
@@ -145,7 +148,7 @@ describe('App', () => {
     await nuevo.find('form').trigger('submit')
     await vi.waitFor(() => expect(w.findAll('.editor article')).toHaveLength(4))
     await w.find('.cerrar').trigger('click')
-    expect(w.findAll('.tarjeta')).toHaveLength(5)
+    expect(w.findAll('.tarjeta')).toHaveLength(6)
     expect(w.text()).toContain('0 de 20 min')
 
     await tarjeta(w, 4).trigger('click')
@@ -160,7 +163,7 @@ describe('App', () => {
     await w.findAll('.editor .quitar')[2].trigger('click')
     await vi.waitFor(() => expect(w.findAll('.editor article')).toHaveLength(3))
     await w.find('.cerrar').trigger('click')
-    expect(w.findAll('.tarjeta')).toHaveLength(4)
+    expect(w.findAll('.tarjeta')).toHaveLength(5)
   })
 
   it('editar hábitos: cambia el nombre y la meta de la caminata', async () => {
@@ -173,5 +176,55 @@ describe('App', () => {
     await w.find('.cerrar').trigger('click')
     await vi.waitFor(() => expect(w.text()).toContain('Paseo'))
     expect(w.text()).toContain('0 de 45 min')
+  })
+
+  it('medicación: carga un medicamento, marca la toma con la hora y la deshace', async () => {
+    const w = await montar()
+    const medicacion = w.findAll('.tarjeta').at(-1)
+    expect(medicacion.text()).toContain('Tocá para cargar tus medicamentos')
+    await medicacion.trigger('click')
+    expect(w.text()).toContain('Todavía no cargaste medicamentos')
+    await w.find('.administrar').trigger('click')
+    const form = w.find('.ficha form')
+    const [nombre, dosis, nota, horarios] = form.findAll('input[type=text]')
+    await nombre.setValue('Ibuprofeno')
+    await dosis.setValue('400 mg')
+    await nota.setValue('con comida')
+    await horarios.setValue('8:00, 20:00')
+    await form.trigger('submit')
+    await vi.waitFor(() => expect(w.find('.ficha .quitar').exists()).toBe(true))
+    await w.find('.volver').trigger('click')
+    expect(w.text()).toContain('400 mg · con comida')
+    expect(w.findAll('.tomar')).toHaveLength(2)
+
+    await w.findAll('.tomar')[0].trigger('click')
+    await vi.waitFor(() => expect(w.text()).toContain('Tomada a las'))
+    await w.find('.cerrar').trigger('click')
+    expect(w.findAll('.tarjeta').at(-1).text()).toContain('1 de 2 tomas')
+
+    await w.findAll('.tarjeta').at(-1).trigger('click')
+    const hoy = hoyISO()
+    const hora = w.find('input[aria-label="Corregir hora real"]')
+    await hora.setValue(`${hoy}T08:30`)
+    await hora.trigger('change')
+    await vi.waitFor(() => expect(w.text()).toContain('Tomada a las 08:30'))
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+    await w.find('button[aria-label="Deshacer toma"]').trigger('click')
+    await vi.waitFor(() => expect(w.findAll('.tomar')).toHaveLength(2))
+  })
+
+  it('medicación: quita un medicamento', async () => {
+    const w = await montar()
+    await w.findAll('.tarjeta').at(-1).trigger('click')
+    await w.find('.administrar').trigger('click')
+    const form = w.find('.ficha form')
+    const [nombre, , , horarios] = form.findAll('input[type=text]')
+    await nombre.setValue('Vitamina')
+    await horarios.setValue('09:00')
+    await form.trigger('submit')
+    await vi.waitFor(() => expect(w.find('.ficha .quitar').exists()).toBe(true))
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+    await w.find('.ficha .quitar').trigger('click')
+    await vi.waitFor(() => expect(w.findAll('.ficha')).toHaveLength(1))
   })
 })

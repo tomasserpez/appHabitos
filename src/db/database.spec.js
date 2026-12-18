@@ -12,7 +12,7 @@ describe('crearDB', () => {
   })
   it('incluye las tablas de hábitos', () => {
     const db = crearDB('test-db-2')
-    expect(db.tables.map((t) => t.name).sort()).toEqual(['agua', 'canjes', 'comidas', 'config', 'extras', 'minutos'])
+    expect(db.tables.map((t) => t.name).sort()).toEqual(['agua', 'canjes', 'comidas', 'config', 'extras', 'medicamentos', 'minutos', 'tomas'])
   })
   it('migra caminatas y piano de la versión 3 a la tabla minutos', async () => {
     const viejo = new Dexie('test-db-migra')

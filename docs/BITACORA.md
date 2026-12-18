@@ -221,3 +221,21 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
   - Fase 8: medicación.
   - Fases 9 en adelante: gestor de gastos por etapas.
   - Antes de publicar, probar en el iPhone que la migración conserva caminatas y piano.
+
+---
+
+## Iteración 12 — 2026-12-17 — Fase 8: medicación
+
+- **Rama:** `feature/fase-8-medicacion` (desde `develop`, que ya incluye la fase 7)
+- **Qué se hizo:** se mergeó la fase 7 a `develop`. Se agregó la medicación: una tarjeta en Hoy muestra cuántas tomas del día se hicieron; al tocarla se abre una hoja con las tomas previstas ordenadas por horario, con el botón "Tomada" (guarda la hora actual), un selector para corregir la hora real y "Deshacer". Desde "Mis medicamentos" se agregan, editan y quitan medicamentos con nombre, dosis y nota opcionales, horarios y días de la semana. Las tomas se cruzan con lo previsto; las que no corresponden a ningún horario vigente aparecen como "Otras tomas registradas". La base pasó a la versión 6 con las tablas `medicamentos` y `tomas`, y el backup a la versión 3. Se corrigió que la barra inferior tapaba el final de las hojas de carga: ahora la hoja se dibuja en el `<body>` por encima de la barra.
+- **Decisiones tomadas (y quién las tomó):**
+  - Horarios y días de la semana por medicamento; tarjeta en Hoy; hora actual editable al marcar; nombre, dosis y nota (usuario).
+  - Solo registro, sin XP, rachas ni día perfecto (usuario, fase 7).
+  - Un cambio de horarios o días rige desde hoy (se guarda por tramos, igual que la meta de los hábitos) y quitar un medicamento conserva las tomas ya registradas (Claude, por coherencia con los hábitos).
+  - La hoja se pasa al `<body>` con `Teleport` para arreglar la superposición con la barra inferior (Claude).
+- **Archivos creados/modificados:** `src/utils/medicacion.js`, `src/stores/medicacion.js`, `src/components/` (`PanelMedicacion`, `FormMedicamento`, `HojaCarga`), `src/db/database.js`, `src/export/backup.js`, `src/App.vue`, tests, `docs/PLAN.md`, `README.md`.
+- **Tests y coverage:** 209 tests, todos pasan. Coverage: 97% sentencias, 96% ramas, 95% funciones, 98% líneas (umbral 70%).
+- **Revisión:** se vieron la hoja de medicación y el formulario con ancho de iPhone en el navegador del panel. No se probó con el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Fases 9 en adelante: gestor de gastos por etapas.
+  - No hay avisos ni notificaciones de horario: la app no puede enviarlos sin un servidor externo (decisión de la fase 4); la tarjeta muestra lo que falta al abrirla.

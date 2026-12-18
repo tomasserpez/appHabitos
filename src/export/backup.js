@@ -4,13 +4,16 @@
 import { HABITOS_POR_DEFECTO } from '../utils/habitos.js'
 
 /** Tablas que se incluyen en el backup. */
-export const TABLAS_BACKUP = ['comidas', 'extras', 'agua', 'minutos', 'canjes', 'config']
+export const TABLAS_BACKUP = ['comidas', 'extras', 'agua', 'minutos', 'medicamentos', 'tomas', 'canjes', 'config']
 
 /** Claves de configuración que describen el backup en sí y no viajan en el archivo. */
 const CLAVES_LOCALES = ['ultimoBackup', 'recordatorioDescartado']
 
-/** Versión 2: caminata y piano pasaron a la tabla `minutos` y los hábitos se guardan en la configuración. */
-export const FORMATO = { app: 'appHabitos', version: 2 }
+/**
+ * Versión 2: caminata y piano pasaron a la tabla `minutos` y los hábitos se guardan en la configuración.
+ * Versión 3: se suman `medicamentos` y `tomas`. Los backups anteriores no las traen y se leen igual.
+ */
+export const FORMATO = { app: 'appHabitos', version: 3 }
 
 /** Convierte un backup de la versión 1 (tablas `caminatas` y `piano`) al formato actual. */
 function migrarV1(backup) {
@@ -30,7 +33,7 @@ function migrarV1(backup) {
     const habitos = HABITOS_POR_DEFECTO.map((h) => (h.id === 'piano' ? { ...h, opciones: [h.opciones[0], pieza.valor] } : h))
     config.push({ clave: 'habitos', valor: habitos })
   }
-  return { ...backup, version: 2, tablas: { ...resto, minutos: [...(t.minutos ?? []), ...minutos], config } }
+  return { ...backup, version: 3, tablas: { ...resto, minutos: [...(t.minutos ?? []), ...minutos], config } }
 }
 
 /**

@@ -26,7 +26,7 @@ beforeEach(async () => {
 describe('crearBackup y leerBackup', () => {
   it('incluye todas las tablas y deja afuera las claves locales', async () => {
     const b = await crearBackup(base, new Date('2026-01-10T12:00:00Z'))
-    expect(b).toMatchObject({ app: 'appHabitos', version: 2, exportadoEn: '2026-01-10T12:00:00.000Z' })
+    expect(b).toMatchObject({ app: 'appHabitos', version: 3, exportadoEn: '2026-01-10T12:00:00.000Z' })
     expect(b.tablas.comidas).toHaveLength(1)
     expect(b.tablas.config.map((f) => f.clave)).toEqual(['vasoMl'])
     expect(resumenBackup(b)).toMatchObject({ comidas: 1, agua: 1, canjes: 1, extras: 0, config: 1 })
@@ -122,7 +122,7 @@ describe('evaluarRecordatorio', () => {
       }
     }
     const b = leerBackup(JSON.stringify(v1))
-    expect(b.version).toBe(2)
+    expect(b.version).toBe(3)
     expect(b.tablas.caminatas).toBeUndefined()
     expect(b.tablas.minutos.map((m) => [m.habitoId, m.opcion, m.minutos])).toEqual([
       ['caminata', 'Calle', 30], ['piano', 'Hanon (precalentamiento)', 10], ['piano', 'Gymnopédie', 20]
