@@ -34,7 +34,8 @@ Pendiente de confirmar: librería de tests (se propone Vitest + Vue Test Utils, 
 - **Hábitos de minutos editables:** por defecto Caminata (30 min, opciones caminadora/calle, 1 carga con XP) y Piano (30 min, opciones Hanon y la pieza actual, 2 cargas con XP). Se pueden renombrar, cambiar de meta (rige desde hoy), cambiar las opciones, agregar y quitar desde Hoy → "Editar hábitos". Alimentación y Agua son fijos. Al quitar un hábito el historial y el XP ganado se conservan.
 - **Fecha y hora:** toda entrada toma por defecto la fecha y hora actual, y es editable. Se pueden cargar días anteriores.
 - **Gamificación:** XP, niveles, animaciones, canje de XP por premios definidos por el usuario.
-- **Exportación:** solo alimentación, para la nutricionista.
+- **Peso:** registro de pesajes en kilos con un decimal (tarjeta en Hoy, con lista, diferencia con el pesaje anterior y gráfico). Solo registro: no suma XP ni entra en rachas.
+- **Exportación:** alimentación, para la nutricionista; con un tilde «Incluir peso» (apagado por defecto) se suma el peso del rango.
 - **Backup/restauración:** exportar e importar todos los datos.
 
 ## Pendientes de definir con el usuario

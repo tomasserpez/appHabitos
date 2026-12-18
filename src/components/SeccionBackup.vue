@@ -3,12 +3,16 @@ import { ref, shallowRef } from 'vue'
 import { useDatosStore } from '../stores/datos.js'
 import { useJuegoStore } from '../stores/juego.js'
 import { useRegistroStore } from '../stores/registro.js'
+import { useMedicacionStore } from '../stores/medicacion.js'
+import { usePesoStore } from '../stores/peso.js'
 import { resumenBackup } from '../export/backup.js'
 import { etiquetaDia } from '../utils/fecha.js'
 
 const datos = useDatosStore()
 const registro = useRegistroStore()
 const juego = useJuegoStore()
+const medicacion = useMedicacionStore()
+const peso = usePesoStore()
 
 const mensaje = ref('')
 const error = ref('')
@@ -59,6 +63,7 @@ async function restaurar(modo) {
   try {
     await datos.restaurar(backup, modo)
     await registro.iniciar()
+    await Promise.all([medicacion.iniciar(), peso.iniciar()])
     await juego.recalcular({ celebrando: false })
     mensaje.value = modo === 'reemplazar' ? 'Backup restaurado: se reemplazaron los datos.' : 'Backup combinado con tus datos.'
   } catch {

@@ -80,6 +80,17 @@ export function crearDB(nombre = 'appHabitos') {
     medicamentos: '++id',
     tomas: '++id, fecha, medicamentoId'
   })
+  db.version(7).stores({
+    config: 'clave',
+    comidas: '++id, fecha, tipo',
+    extras: '++id, fecha',
+    agua: '++id, fecha',
+    canjes: '++id, fecha, tipo',
+    minutos: '++id, fecha, habitoId',
+    medicamentos: '++id',
+    tomas: '++id, fecha, medicamentoId',
+    pesos: '++id, fecha'
+  })
   return db
 }
 

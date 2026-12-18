@@ -28,7 +28,7 @@ describe('App', () => {
   it('muestra el día y las cinco tarjetas en cero', async () => {
     const w = await montar()
     expect(w.find('h1').text()).toBe('Hoy')
-    expect(w.findAll('.tarjeta')).toHaveLength(5)
+    expect(w.findAll('.tarjeta')).toHaveLength(6)
     expect(w.text()).toContain('0 de 2000 ml')
     expect(w.find('button[aria-label="Día siguiente"]').attributes('disabled')).toBeDefined()
   })
@@ -151,7 +151,7 @@ describe('App', () => {
     await nuevo.find('form').trigger('submit')
     await vi.waitFor(() => expect(w.findAll('.editor article')).toHaveLength(4))
     await w.find('.cerrar').trigger('click')
-    expect(w.findAll('.tarjeta')).toHaveLength(6)
+    expect(w.findAll('.tarjeta')).toHaveLength(7)
     expect(w.text()).toContain('0 de 20 min')
 
     await tarjeta(w, 4).trigger('click')
@@ -166,7 +166,7 @@ describe('App', () => {
     await w.findAll('.editor .quitar')[2].trigger('click')
     await vi.waitFor(() => expect(w.findAll('.editor article')).toHaveLength(3))
     await w.find('.cerrar').trigger('click')
-    expect(w.findAll('.tarjeta')).toHaveLength(5)
+    expect(w.findAll('.tarjeta')).toHaveLength(6)
   })
 
   it('editar hábitos: cambia el nombre y la meta de la caminata', async () => {
@@ -183,7 +183,7 @@ describe('App', () => {
 
   it('medicación: carga un medicamento, marca la toma con la hora y la deshace', async () => {
     const w = await montar()
-    const medicacion = w.findAll('.tarjeta').at(-1)
+    const medicacion = w.findAll('.tarjeta').at(-2)
     expect(medicacion.text()).toContain('Tocá para cargar tus medicamentos')
     await medicacion.trigger('click')
     expect(w.text()).toContain('Todavía no cargaste medicamentos')
@@ -203,9 +203,9 @@ describe('App', () => {
     await w.findAll('.tomar')[0].trigger('click')
     await vi.waitFor(() => expect(w.text()).toContain('Tomada a las'))
     await w.find('.cerrar').trigger('click')
-    expect(w.findAll('.tarjeta').at(-1).text()).toContain('1 de 2 tomas')
+    expect(w.findAll('.tarjeta').at(-2).text()).toContain('1 de 2 tomas')
 
-    await w.findAll('.tarjeta').at(-1).trigger('click')
+    await w.findAll('.tarjeta').at(-2).trigger('click')
     const hoy = hoyISO()
     const hora = w.find('input[aria-label="Corregir hora real"]')
     await hora.setValue(`${hoy}T08:30`)
@@ -218,7 +218,7 @@ describe('App', () => {
 
   it('medicación: quita un medicamento', async () => {
     const w = await montar()
-    await w.findAll('.tarjeta').at(-1).trigger('click')
+    await w.findAll('.tarjeta').at(-2).trigger('click')
     await w.find('.administrar').trigger('click')
     const form = w.find('.ficha form')
     const [nombre, , , horarios] = form.findAll('input[type=text]')
@@ -229,6 +229,51 @@ describe('App', () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
     await w.find('.ficha .quitar').trigger('click')
     await vi.waitFor(() => expect(w.findAll('.ficha')).toHaveLength(1))
+  })
+
+  describe('peso', () => {
+    const tarjetaPeso = (w) => w.findAll('.tarjeta').at(-1)
+
+    it('la tarjeta invita a cargar y después muestra el último peso', async () => {
+      const w = await montar()
+      expect(tarjetaPeso(w).text()).toContain('Tocá para cargar tu peso')
+      await tarjetaPeso(w).trigger('click')
+      expect(w.text()).toContain('Todavía no cargaste ningún peso')
+      expect(w.find('button.grande').attributes('disabled')).toBeDefined()
+      await w.find('input[inputmode=decimal]').setValue('78,4')
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.find('.pesaje').exists()).toBe(true))
+      expect(w.find('.pesaje').text()).toContain('78,4 kg')
+      await w.find('.cerrar').trigger('click')
+      expect(tarjetaPeso(w).text()).toContain('Último: 78,4 kg (hoy)')
+    })
+
+    it('un peso inválido se avisa; con dos pesajes aparecen la diferencia y el gráfico; se puede borrar', async () => {
+      await db.pesos.bulkAdd([
+        { kg: 80, fecha: '2026-01-01', fechaHora: '2026-01-01T08:00' },
+        { kg: 79.2, fecha: '2026-01-08', fechaHora: '2026-01-08T08:00' }
+      ])
+      const w = await montar()
+      await tarjetaPeso(w).trigger('click')
+      expect(w.find('svg').exists()).toBe(true)
+      expect(w.find('.dif').text()).toBe('−0,8 kg')
+      await w.find('input[inputmode=decimal]').setValue('1000')
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.find('[role=alert]').exists()).toBe(true))
+      vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+      await w.find('.eliminar').trigger('click')
+      await vi.waitFor(() => expect(w.findAll('.pesaje')).toHaveLength(1))
+    })
+
+    it('corregir la fecha de un pesaje lo mueve de día', async () => {
+      await db.pesos.add({ kg: 80, fecha: '2026-01-01', fechaHora: '2026-01-01T08:00' })
+      const w = await montar()
+      await tarjetaPeso(w).trigger('click')
+      const campo = w.find('.pesaje input')
+      await campo.setValue('2026-01-03T09:30')
+      await campo.trigger('change')
+      await vi.waitFor(async () => expect((await db.pesos.toArray())[0].fecha).toBe('2026-01-03'))
+    })
   })
 
   describe('pestaña Gastos', () => {
