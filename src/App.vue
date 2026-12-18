@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRegistroStore } from './stores/registro.js'
 import { useJuegoStore } from './stores/juego.js'
 import { useDatosStore } from './stores/datos.js'
+import { useMedicacionStore } from './stores/medicacion.js'
 import { etiquetaDia } from './utils/fecha.js'
 import { formatearRegistro } from './utils/registros.js'
 import TarjetaHabito from './components/TarjetaHabito.vue'
@@ -13,6 +14,7 @@ import FormExtra from './components/FormExtra.vue'
 import FormAgua from './components/FormAgua.vue'
 import FormMinutos from './components/FormMinutos.vue'
 import EditorHabitos from './components/EditorHabitos.vue'
+import PanelMedicacion from './components/PanelMedicacion.vue'
 import TabBar from './components/TabBar.vue'
 import Calendario from './components/Calendario.vue'
 import Ajustes from './components/Ajustes.vue'
@@ -26,7 +28,8 @@ import CartelBackup from './components/CartelBackup.vue'
 const store = useRegistroStore()
 const juego = useJuegoStore()
 const respaldo = useDatosStore()
-const abierta = ref(null) // 'comidas' | 'agua' | 'editar' | id de un hábito de minutos
+const medicacion = useMedicacionStore()
+const abierta = ref(null) // 'comidas' | 'agua' | 'medicacion' | 'editar' | id de un hábito de minutos
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
 const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'ajustes'
 const editando = ref(null) // item de la lista que se está editando
@@ -35,7 +38,11 @@ onMounted(async () => {
   await store.iniciar()
   await juego.iniciar()
   await respaldo.iniciar()
+  await medicacion.iniciar()
 })
+
+// La medicación muestra el mismo día que el resto de la pantalla.
+watch(() => store.fecha, (f) => medicacion.irAFecha(f))
 
 /** Hábito de minutos que está abierto (null si es otra hoja). */
 const habitoAbierto = computed(() => store.habitos.find((h) => h.id === abierta.value) ?? null)
@@ -43,6 +50,7 @@ const titulo = computed(() => {
   if (abierta.value === 'comidas') return 'Alimentación'
   if (abierta.value === 'agua') return 'Agua'
   if (abierta.value === 'editar') return 'Mis hábitos'
+  if (abierta.value === 'medicacion') return 'Medicación'
   return habitoAbierto.value?.nombre ?? ''
 })
 
@@ -131,11 +139,17 @@ async function eliminar(item) {
           :resumen="`${store.progresoHabitos[h.id].valor} de ${store.progresoHabitos[h.id].meta} min`"
           :porcentaje="store.progresoHabitos[h.id].porcentaje" :cumplida="store.progresoHabitos[h.id].cumplida"
           @abrir="abrir(h.id)" />
+        <TarjetaHabito titulo="Medicación"
+          :resumen="medicacion.total ? `${medicacion.tomadas} de ${medicacion.total} tomas` : (medicacion.vigentes.length ? 'Sin tomas hoy' : 'Tocá para cargar tus medicamentos')"
+          :porcentaje="medicacion.total ? Math.round((medicacion.tomadas / medicacion.total) * 100) : 0"
+          :cumplida="medicacion.total > 0 && medicacion.tomadas === medicacion.total"
+          @abrir="abrir('medicacion')" />
       </section>
       <button type="button" class="editar-habitos" @click="abrir('editar')">Editar hábitos</button>
 
-      <HojaCarga v-if="abierta" :titulo="abierta === 'editar' ? titulo : `${titulo} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
+      <HojaCarga v-if="abierta" :titulo="abierta === 'editar' || abierta === 'medicacion' ? titulo : `${titulo} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
         <EditorHabitos v-if="abierta === 'editar'" @cambio="habitosCambiaron" />
+        <PanelMedicacion v-else-if="abierta === 'medicacion'" />
         <p v-else-if="editando" class="edicion">
           Editando un registro.
           <button type="button" @click="editando = null">Cancelar edición</button>
@@ -159,7 +173,7 @@ async function eliminar(item) {
           :opciones="habitoAbierto.opciones" etiqueta-opcion="Qué hiciste"
           :fecha-hora-inicial="store.fechaHoraPorDefecto()" :registro="editando?.registro ?? null"
           @guardar="guardarMinutos" />
-        <ListaRegistros v-if="abierta !== 'editar'" :items="items" @eliminar="eliminar" @editar="editar" />
+        <ListaRegistros v-if="abierta !== 'editar' && abierta !== 'medicacion'" :items="items" @eliminar="eliminar" @editar="editar" />
       </HojaCarga>
     </template>
 
