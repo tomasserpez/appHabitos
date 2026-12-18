@@ -24,10 +24,10 @@ describe('Calendario', () => {
     const w = await montar()
     expect(w.find('h2').text().length).toBeGreaterThan(0)
     const hoy = Number(hoyISO().slice(8))
-    expect(w.find('.dia.hoy').text()).toBe(String(hoy))
+    expect(w.find('.celda.hoy').text()).toBe(String(hoy))
     const [y, m] = hoyISO().split('-').map(Number)
     const diasDelMes = new Date(y, m, 0).getDate()
-    expect(w.findAll('.dia[disabled]')).toHaveLength(diasDelMes - hoy)
+    expect(w.findAll('.celda[disabled]')).toHaveLength(diasDelMes - hoy)
   })
 
   it('colorea el día según las metas cumplidas', async () => {
@@ -37,7 +37,7 @@ describe('Calendario', () => {
     await store.iniciar()
     for (let i = 0; i < 4; i++) await store.agregar('agua', { ml: 500, fechaHora: `${hoyISO()}T10:00` })
     const w = mount(Calendario, { global: { plugins: [pinia] } })
-    await vi.waitFor(() => expect(w.find('.dia.hoy').classes()).toContain('n1'))
+    await vi.waitFor(() => expect(w.find('.celda.hoy').classes()).toContain('n1'))
   })
 
   it('cambia de mes y emite el día elegido', async () => {
@@ -45,8 +45,8 @@ describe('Calendario', () => {
     const titulo = w.find('h2').text()
     await w.find('button[aria-label="Mes anterior"]').trigger('click')
     expect(w.find('h2').text()).not.toBe(titulo)
-    expect(w.findAll('.dia[disabled]')).toHaveLength(0)
-    await w.find('.dia').trigger('click')
+    expect(w.findAll('.celda[disabled]')).toHaveLength(0)
+    await w.find('.celda').trigger('click')
     expect(w.emitted('elegir')[0][0]).toMatch(/^\d{4}-\d{2}-01$/)
     await w.find('button[aria-label="Mes siguiente"]').trigger('click')
     expect(w.find('h2').text()).toBe(titulo)
