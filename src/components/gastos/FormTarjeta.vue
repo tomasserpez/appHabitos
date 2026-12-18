@@ -3,7 +3,9 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({
   /** Tarjeta a editar; sin ella el formulario es de alta. */
-  tarjeta: { type: Object, default: null }
+  tarjeta: { type: Object, default: null },
+  /** Sin intereses ni plan de pago: solo nombre y días de cierre y vencimiento. */
+  simple: { type: Boolean, default: false }
 })
 const emit = defineEmits(['guardar', 'cancelar'])
 
@@ -20,6 +22,10 @@ const valido = computed(() => nombre.value.trim().length > 0)
 
 function guardar() {
   if (!valido.value) return
+  if (props.simple) {
+    emit('guardar', { ...(t ? { id: t.id } : {}), nombre: nombre.value, diaCierre: diaCierre.value, diaVto: diaVto.value })
+    return
+  }
   emit('guardar', {
     ...(t ? { id: t.id } : {}),
     nombre: nombre.value, tem: Number(tem.value || 0) / 100, iva: Number(iva.value || 0) / 100,
@@ -31,14 +37,18 @@ function guardar() {
 <template>
   <form class="form" @submit.prevent="guardar">
     <label>Nombre<input v-model="nombre" type="text" autocomplete="off" /></label>
+    <template v-if="!simple">
     <label>TEM (% mensual)<input v-model="tem" type="number" inputmode="decimal" min="0" step="any" /></label>
     <label>IVA sobre intereses (%)<input v-model="iva" type="number" inputmode="decimal" min="0" step="any" /></label>
+    </template>
     <label>Día de cierre<input v-model="diaCierre" type="number" inputmode="numeric" min="1" max="31" placeholder="Si no, se estima" /></label>
     <label>Día de vencimiento<input v-model="diaVto" type="number" inputmode="numeric" min="1" max="31" placeholder="Si no, se estima" /></label>
+    <template v-if="!simple">
     <label>Pago previsto por resumen
       <input v-model="plan" type="text" placeholder="«total», «maximo» o un monto" autocomplete="off" />
     </label>
     <label>Consumo estimado por mes<input v-model="consumo" type="number" inputmode="decimal" min="0" step="any" /></label>
+    </template>
     <button type="submit" :disabled="!valido">{{ tarjeta ? 'Guardar cambios' : 'Agregar tarjeta' }}</button>
     <button v-if="tarjeta" type="button" class="sec" @click="emit('cancelar')">Cancelar</button>
   </form>

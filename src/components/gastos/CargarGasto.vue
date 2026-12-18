@@ -60,7 +60,7 @@ async function guardar() {
     <div class="tipos" role="group" aria-label="Qué querés cargar">
       <button type="button" :class="{ activa: tipo === 'gasto' }" @click="tipo = 'gasto'">Gasto</button>
       <button type="button" :class="{ activa: tipo === 'ingreso' }" @click="tipo = 'ingreso'">Ingreso</button>
-      <button v-if="tarjetas.length" type="button" :class="{ activa: tipo === 'pago' }" @click="tipo = 'pago'">Pago de tarjeta</button>
+      <button v-if="tarjetas.length && gastos.avanzado" type="button" :class="{ activa: tipo === 'pago' }" @click="tipo = 'pago'">Pago de tarjeta</button>
     </div>
     <label>Monto
       <input v-model="monto" type="number" inputmode="decimal" min="0" step="any" placeholder="0" />

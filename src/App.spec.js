@@ -4,8 +4,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import App from './App.vue'
 import { db } from './db/database.js'
-import { dbGastos, guardarTablas } from './gastos/basedatos.js'
+import { dbEnBlanco, dbGastos, guardarTablas } from './gastos/basedatos.js'
 import { datosDeEjemplo } from '../tests/datosGastos.js'
+import writeExcelFile from 'write-excel-file/universal-single-thread'
+import { conAvanzado } from './gastos/modo.js'
+import { sumarMes } from './gastos/logica.js'
 import { hoyISO } from './utils/fecha.js'
 
 async function montar() {
@@ -290,7 +293,7 @@ describe('App', () => {
       const w = await montar()
       await irAGastos(w)
       expect(w.text()).toContain('Gestor en blanco')
-      expect(secciones(w).map((b) => b.text())).toEqual(['Hoy', 'Cargar', 'Mi mes', 'Fijos', 'Tarjetas', 'Simular', 'Deuda', 'Datos'])
+      expect(secciones(w).map((b) => b.text())).toEqual(['Hoy', 'Cargar', 'Mi mes', 'Fijos', 'Tarjetas', 'Datos'])
       await w.find('.gastos .volver').trigger('click')
       expect(w.find('h1').text()).toBe('Hoy')
     })
@@ -316,7 +319,7 @@ describe('App', () => {
     })
 
     it('con datos cargados muestra comida, vencimiento y deuda; sirve el atajo y registrar lo previsto', async () => {
-      await guardarTablas(dbGastos, datosDeEjemplo())
+      await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
       expect(w.text()).toContain('Plata para comida')
@@ -351,6 +354,25 @@ describe('App', () => {
       await input.trigger('change')
       await vi.waitFor(() => expect(w.find('[role=alert]').exists()).toBe(true))
       expect(w.find('.confirmar').exists()).toBe(false)
+    })
+
+    it('datos: cargar un Excel habilita Simular y Deuda; un backup sin la marca no', async () => {
+      const w = await montar()
+      await irAGastos(w)
+      expect(secciones(w).map((b) => b.text())).not.toContain('Simular')
+      await ir(w, 'Datos')
+      const blob = await writeExcelFile([
+        { sheet: 'config', data: [['clave', 'valor'].map((value) => ({ value })), ['inicio', '2026-01'], ['tipoCambio', 1000]] },
+        { sheet: 'tarjetas', data: [['id', 'nombre', 'tem', 'iva', 'plan', 'consumoEstimado', 'diaCierre', 'diaVto', 'fijosDesde'].map((value) => ({ value })), ['t1', 'Tarjeta Uno', 0.05, 0.21, 'maximo', 0, 20, 28, '']] }
+      ]).toBlob()
+      const input = w.findAll('input[type=file]')[0]
+      Object.defineProperty(input.element, 'files', { value: [new File([blob], 'mi.xlsx')] })
+      await input.trigger('change')
+      await vi.waitFor(() => expect(w.find('.confirmar').exists()).toBe(true))
+      expect(w.find('.confirmar').text()).toContain('1 tarjetas')
+      await w.find('.confirmar .fuerte').trigger('click')
+      await vi.waitFor(() => expect(secciones(w).map((b) => b.text())).toContain('Deuda'))
+      expect(secciones(w).map((b) => b.text())).toContain('Simular')
     })
 
     it('datos: restaurar un backup propio pide confirmar y reemplaza', async () => {
@@ -421,24 +443,57 @@ describe('App', () => {
       await vi.waitFor(() => expect(w.find('[role=alert]').exists()).toBe(true))
     })
 
-    it('Tarjetas: crea una tarjeta a mano, la edita y carga un resumen', async () => {
+    it('Tarjetas sin Excel: se crea con nombre y días, muestra cuotas y no ofrece nada de deuda', async () => {
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Tarjetas')
       expect(w.text()).toContain('Todavía no hay tarjetas')
       await w.find('.agregar').trigger('click')
+      expect(w.find('form').findAll('input')).toHaveLength(3)
       const inputs = () => w.find('form').findAll('input')
+      await inputs()[0].setValue('Visa de prueba')
+      await inputs()[1].setValue(20)
+      await inputs()[2].setValue(28)
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.text()).toContain('Visa de prueba'))
+      expect(w.text()).toContain('No hay compras en cuotas')
+      expect(w.text()).not.toContain('Resumen')
+      await w.findAll('.chip').find((b) => b.text() === 'Editar tarjeta').trigger('click')
+      await w.find('form input[type=text]').setValue('Visa chica')
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.text()).toContain('Visa chica'))
+      await ir(w, 'Cargar')
+      expect(w.text()).not.toContain('Pago de tarjeta')
+      expect(w.text()).toContain('Visa chica')
+    })
+
+    it('Tarjetas sin Excel: muestra las cuotas pendientes de la tarjeta', async () => {
+      const datos = datosDeEjemplo()
+      datos.Cuotas[0].primerPeriodo = sumarMes(hoyISO().slice(0, 7), 1)
+      datos.Cuotas[0].fecha = hoyISO()
+      await guardarTablas(dbGastos, datos)
+      const w = await montar()
+      await irAGastos(w)
+      await ir(w, 'Tarjetas')
+      expect(w.text()).toContain('Cuotas del próximo resumen')
+      expect(w.text()).toContain('Heladera')
+      expect(w.text()).not.toContain('TEM')
+    })
+
+    it('Tarjetas con Excel: formulario completo, resúmenes y pago de tarjeta', async () => {
+      await guardarTablas(dbGastos, conAvanzado(dbEnBlanco(hoyISO())))
+      const w = await montar()
+      await irAGastos(w)
+      await ir(w, 'Tarjetas')
+      await w.find('.agregar').trigger('click')
+      const inputs = () => w.find('form').findAll('input')
+      expect(inputs()).toHaveLength(7)
       await inputs()[0].setValue('Visa de prueba')
       await inputs()[1].setValue(5)
       await inputs()[3].setValue(20)
       await inputs()[4].setValue(28)
       await w.find('form').trigger('submit')
       await vi.waitFor(() => expect(w.text()).toContain('Visa de prueba'))
-      // Ahora se puede pagar con ella desde Cargar.
-      await w.findAll('.chip').find((b) => b.text() === 'Editar tarjeta').trigger('click')
-      await w.find('form input[type=text]').setValue('Visa chica')
-      await w.find('form').trigger('submit')
-      await vi.waitFor(() => expect(w.text()).toContain('Visa chica'))
       await w.findAll('.chip').find((b) => b.text() === 'Editar').trigger('click')
       const form = w.findAll('form').at(-1)
       await form.findAll('input')[2].setValue(90000)
@@ -455,13 +510,35 @@ describe('App', () => {
       await w.find('.agregar').trigger('click')
       const inputs = w.find('form').findAll('input')
       await inputs[0].setValue('X')
-      await inputs[3].setValue(45)
+      await inputs[1].setValue(45)
       await w.find('form').trigger('submit')
       await vi.waitFor(() => expect(w.find('[role=alert]').text()).toContain('cierre'))
     })
 
-    it('Simular: calcula el pago máximo, recalcula al escribir y guarda el pago previsto', async () => {
+    it('sin Excel no hay Simular, Deuda, vencimiento, deuda ni arrastres; cargar un Excel los habilita', async () => {
       await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      expect(w.text()).not.toContain('Próximo vencimiento')
+      expect(w.text()).not.toContain('Deuda de tarjetas')
+      await ir(w, 'Mi mes')
+      expect(w.text()).not.toContain('Sobrante del mes anterior')
+      expect(w.text()).not.toContain('Pago de tarjetas')
+      expect(secciones(w).map((b) => b.text())).not.toContain('Deuda')
+    })
+
+    it('Mi mes con Excel muestra sobrante y pago de tarjetas', async () => {
+      await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
+      const w = await montar()
+      await irAGastos(w)
+      await ir(w, 'Mi mes')
+      expect(w.text()).toContain('Sobrante del mes anterior')
+      expect(w.text()).toContain('Pago de tarjetas')
+      expect(secciones(w).map((b) => b.text())).toContain('Simular')
+    })
+
+    it('Simular: calcula el pago máximo, recalcula al escribir y guarda el pago previsto', async () => {
+      await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Simular')
@@ -481,11 +558,12 @@ describe('App', () => {
     })
 
     it('Simular: sin resumen en ese mes lo avisa, y sin tarjetas pide crear una', async () => {
+      await guardarTablas(dbGastos, conAvanzado(dbEnBlanco(hoyISO())))
       const vacio = await montar()
       await irAGastos(vacio)
       await ir(vacio, 'Simular')
       expect(vacio.text()).toContain('Primero agregá una tarjeta')
-      await guardarTablas(dbGastos, datosDeEjemplo())
+      await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Simular')
@@ -496,7 +574,7 @@ describe('App', () => {
     })
 
     it('Deuda: muestra la proyección, abre el detalle de un mes y guarda plan, sueldo y compras', async () => {
-      await guardarTablas(dbGastos, datosDeEjemplo())
+      await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Deuda')
@@ -519,6 +597,7 @@ describe('App', () => {
     })
 
     it('Deuda: sin tarjetas pide crear una', async () => {
+      await guardarTablas(dbGastos, conAvanzado(dbEnBlanco(hoyISO())))
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Deuda')

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import { misGastos, sumarMes } from '../../gastos/logica.js'
+import { resumenMesSimple } from '../../gastos/modo.js'
 import { diaMes, importe, mesLargo, pesos } from '../../gastos/formato.js'
 
 const gastos = useGastosStore()
@@ -10,7 +11,9 @@ const error = ref('')
 const f = computed(() => gastos.estado.flujo)
 const mes = computed(() => gastos.estado.mes)
 const lista = computed(() => misGastos(gastos.db, mes.value))
-const filasFlujo = computed(() => [
+const simple = computed(() => resumenMesSimple(f.value))
+const disponible = computed(() => (gastos.avanzado ? f.value.disponible : simple.value.disponible))
+const filasFlujo = computed(() => (gastos.avanzado ? [
   ['Sobrante del mes anterior', f.value.sobranteAnterior],
   ['Ingresos cobrados', f.value.ingresosCobrados],
   ['Ingresos por cobrar', f.value.ingresosPendientes],
@@ -18,7 +21,7 @@ const filasFlujo = computed(() => [
   ['Fijos por pagar', -f.value.fijosPendientes],
   ['Comida por gastar', -f.value.comidaPendiente],
   ['Pago de tarjetas', -f.value.pagoTarjetas]
-])
+] : simple.value.filas))
 
 function mover(n) { gastos.irAMes(sumarMes(mes.value, n)) }
 
@@ -43,7 +46,7 @@ async function borrar(g) {
 
     <section class="tarjeta-g">
       <h3>Plata disponible</h3>
-      <p class="grande" :class="{ neg: f.disponible < 0 }">{{ pesos(f.disponible) }}</p>
+      <p class="grande" :class="{ neg: disponible < 0 }">{{ pesos(disponible) }}</p>
       <ul class="lista">
         <li v-for="[texto, valor] in filasFlujo" :key="texto" class="fila">
           <span>{{ texto }}</span><span :class="{ neg: valor < 0 }">{{ pesos(valor) }}</span>
