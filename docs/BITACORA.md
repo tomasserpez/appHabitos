@@ -325,3 +325,15 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Pendientes / próximos pasos:**
   - Quien ya tenga datos de gastos cargados sin la marca (por ejemplo desde un backup anterior) los ve en modo simple hasta cargar el Excel de nuevo.
   - Probar en el iPhone que, con el Excel propio cargado, todo vuelve a aparecer.
+
+---
+
+## Iteración 18 — 2026-12-18 — Arreglo del calendario de Historial
+
+- **Rama:** `fix/calendario-desborde` (desde `develop`)
+- **Qué se hizo:** en el calendario de Historial los números de los días no quedaban centrados en sus celdas, las filas tenían alturas desparejas y todo se veía corrido hacia un costado. La causa era que las celdas del calendario usaban la clase `dia`, que choca con la clase `dia` global de la pantalla Hoy (flex, `space-between` y margen inferior). Se renombró la clase del calendario a `celda`, se le fijó el centrado y las columnas pasaron a `minmax(0, 1fr)` para que ninguna se ensanche.
+- **Decisiones tomadas (y quién las tomó):** nombre de clase nuevo `celda` (Claude; es un arreglo sin cambio de diseño).
+- **Archivos creados/modificados:** `src/components/Calendario.vue`, `src/components/Calendario.spec.js`, `src/App.spec.js`, `docs/BITACORA.md`.
+- **Tests y coverage:** 313 tests, todos pasan; el coverage no cambia de forma relevante (umbral 70%).
+- **Revisión:** se verificó con ancho de iPhone en el navegador del panel: columnas alineadas con los días de la semana y filas de igual altura. No se probó en el teléfono real.
+- **Pendientes / próximos pasos:** ninguno.

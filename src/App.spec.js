@@ -126,7 +126,7 @@ describe('App', () => {
     const w = await montar()
     await w.findAll('.tabbar button')[1].trigger('click')
     await vi.waitFor(() => expect(w.find('.calendario').exists()).toBe(true))
-    const dias = w.findAll('.dia:not([disabled])')
+    const dias = w.findAll('.celda:not([disabled])')
     await dias[0].trigger('click')
     await vi.waitFor(() => expect(w.find('.tarjetas').exists()).toBe(true))
     expect(w.find('h1').text()).not.toBe('')
