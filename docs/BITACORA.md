@@ -239,3 +239,23 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Pendientes / próximos pasos:**
   - Fases 9 en adelante: gestor de gastos por etapas.
   - No hay avisos ni notificaciones de horario: la app no puede enviarlos sin un servidor externo (decisión de la fase 4); la tarjeta muestra lo que falta al abrirla.
+
+---
+
+## Iteración 13 — 2026-12-18 — Fase 9: gestor de gastos, base y carga
+
+- **Rama:** `feature/fase-9-gastos-base` (desde `develop`, que ya incluye la fase 8)
+- **Qué se hizo:** se mergeó la fase 8 a `develop`. Se agregó la quinta pestaña "Gastos" con menú interno (Hoy, Cargar, Datos) y botón para volver a los hábitos. Los cálculos del gestor original se portaron a un módulo propio de funciones puras y se comprobó que dan los mismos resultados que el original, con datos inventados y también con el archivo real del usuario (solo se comparó que coincidieran; no se copió ningún dato). Los datos de gastos viven en una base aparte. Sin datos el gestor arranca en blanco. En Datos se carga el Excel de Google Sheets (con confirmación antes de reemplazar), se hace y restaura un backup propio de gastos, se ajustan el tipo de cambio y la plata para comida y se borra todo. En Hoy se ven la plata para comida, el próximo vencimiento, la deuda, avisos, lo previsto sin registrar y atajos. En Cargar se registran gastos (con cuotas si es con tarjeta), ingresos y pagos de tarjeta.
+- **Decisiones tomadas (y quién las tomó):**
+  - Quinta pestaña "Gastos", backup propio separado, cargar el Excel de Google Sheets, portar todo en etapas (usuario).
+  - Instalar `read-excel-file` para leer el Excel; `npm audit` no muestra vulnerabilidades nuevas por esta librería (usuario).
+  - Al cargar un archivo se reemplaza todo, mostrando antes cuántos registros trae y pidiendo confirmar (usuario).
+  - Base aparte `appGastos` con una tabla por hoja del Excel, y formato de backup propio (Claude, por la privacidad que pidió el usuario).
+  - Crear tarjetas a mano queda para la fase 10: el gestor original no lo permitía (las tarjetas venían de la migración) y hay que decidir con el usuario cómo se hace.
+- **Archivos creados/modificados:** `src/gastos/` (`logica`, `basedatos`, `excel`, `backup`, `formato` y sus tests), `src/stores/gastos.js`, `src/components/gastos/` (`PantallaGastos`, `GastosHoy`, `CargarGasto`, `GastosDatos`), `src/components/TabBar.vue`, `src/App.vue`, `tests/datosGastos.js` (datos inventados), tests, `package.json`, `CLAUDE.md`, `README.md`, `docs/PLAN.md`.
+- **Tests y coverage:** 271 tests, todos pasan. Coverage: 94,8% sentencias, 90,6% ramas, 92,4% funciones, 96,1% líneas (umbral 70%).
+- **Revisión:** se vieron Hoy, Cargar y Datos de Gastos con ancho de iPhone en el navegador del panel. No se probó con el iPhone real ni se eligió un Excel desde el selector de archivos (la lectura se probó con el archivo real por fuera de la app).
+- **Pendientes / próximos pasos:**
+  - Fase 10: Mi mes, Fijos y Tarjetas (incluye crear tarjetas a mano).
+  - Fase 11: simulador y deuda.
+  - La carpeta `GestorGastosV2/` sigue fuera del repositorio.
