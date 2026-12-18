@@ -76,3 +76,21 @@ export function armarRegistros({ comidas, extras }) {
 export function nombreArchivo(desde, hasta, extension) {
   return `alimentacion_${desde}_a_${hasta}.${extension}`
 }
+
+/**
+ * Lee los pesajes entre dos días, ambos incluidos, del más viejo al más nuevo.
+ * @param {import('dexie').Dexie} base
+ * @param {string} desde AAAA-MM-DD
+ * @param {string} hasta AAAA-MM-DD
+ * @returns {Promise<Array<{fecha:string, hora:string, kg:number, diferencia:number|null}>>} La diferencia es contra el pesaje anterior dentro del rango.
+ */
+export async function leerPesos(base, desde, hasta) {
+  const filas = await base.pesos.where('fecha').between(desde, hasta, true, true).toArray()
+  const asc = filas.sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
+  return asc.map((p, i) => ({
+    fecha: p.fecha,
+    hora: horaDe(p.fechaHora),
+    kg: p.kg,
+    diferencia: i ? Math.round((p.kg - asc[i - 1].kg) * 10) / 10 : null
+  }))
+}

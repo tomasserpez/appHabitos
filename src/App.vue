@@ -4,6 +4,9 @@ import { useRegistroStore } from './stores/registro.js'
 import { useJuegoStore } from './stores/juego.js'
 import { useDatosStore } from './stores/datos.js'
 import { useMedicacionStore } from './stores/medicacion.js'
+import { usePesoStore } from './stores/peso.js'
+import PanelPeso from './components/PanelPeso.vue'
+import { formatearKg } from './utils/peso.js'
 import { etiquetaDia } from './utils/fecha.js'
 import { formatearRegistro } from './utils/registros.js'
 import TarjetaHabito from './components/TarjetaHabito.vue'
@@ -30,7 +33,8 @@ const store = useRegistroStore()
 const juego = useJuegoStore()
 const respaldo = useDatosStore()
 const medicacion = useMedicacionStore()
-const abierta = ref(null) // 'comidas' | 'agua' | 'medicacion' | 'editar' | id de un hábito de minutos
+const peso = usePesoStore()
+const abierta = ref(null) // 'comidas' | 'agua' | 'medicacion' | 'peso' | 'editar' | id de un hábito de minutos
 const pestana = ref('comida') // dentro de comidas: 'comida' | 'extra'
 const vista = ref('hoy') // 'hoy' | 'historial' | 'perfil' | 'gastos' | 'ajustes'
 const editando = ref(null) // item de la lista que se está editando
@@ -40,6 +44,7 @@ onMounted(async () => {
   await juego.iniciar()
   await respaldo.iniciar()
   await medicacion.iniciar()
+  await peso.iniciar()
 })
 
 // La medicación muestra el mismo día que el resto de la pantalla.
@@ -52,6 +57,7 @@ const titulo = computed(() => {
   if (abierta.value === 'agua') return 'Agua'
   if (abierta.value === 'editar') return 'Mis hábitos'
   if (abierta.value === 'medicacion') return 'Medicación'
+  if (abierta.value === 'peso') return 'Peso'
   return habitoAbierto.value?.nombre ?? ''
 })
 
@@ -145,12 +151,17 @@ async function eliminar(item) {
           :porcentaje="medicacion.total ? Math.round((medicacion.tomadas / medicacion.total) * 100) : 0"
           :cumplida="medicacion.total > 0 && medicacion.tomadas === medicacion.total"
           @abrir="abrir('medicacion')" />
+        <TarjetaHabito titulo="Peso"
+          :resumen="peso.ultimo ? `Último: ${formatearKg(peso.ultimo.kg)}${peso.pesadoHoy ? ' (hoy)' : ''}` : 'Tocá para cargar tu peso'"
+          :porcentaje="peso.pesadoHoy ? 100 : 0" :cumplida="peso.pesadoHoy"
+          @abrir="abrir('peso')" />
       </section>
       <button type="button" class="editar-habitos" @click="abrir('editar')">Editar hábitos</button>
 
-      <HojaCarga v-if="abierta" :titulo="abierta === 'editar' || abierta === 'medicacion' ? titulo : `${titulo} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
+      <HojaCarga v-if="abierta" :titulo="abierta === 'editar' || abierta === 'medicacion' || abierta === 'peso' ? titulo : `${titulo} · ${etiquetaDia(store.fecha)}`" @cerrar="cerrar">
         <EditorHabitos v-if="abierta === 'editar'" @cambio="habitosCambiaron" />
         <PanelMedicacion v-else-if="abierta === 'medicacion'" />
+        <PanelPeso v-else-if="abierta === 'peso'" />
         <p v-else-if="editando" class="edicion">
           Editando un registro.
           <button type="button" @click="editando = null">Cancelar edición</button>
@@ -174,7 +185,7 @@ async function eliminar(item) {
           :opciones="habitoAbierto.opciones" etiqueta-opcion="Qué hiciste"
           :fecha-hora-inicial="store.fechaHoraPorDefecto()" :registro="editando?.registro ?? null"
           @guardar="guardarMinutos" />
-        <ListaRegistros v-if="abierta !== 'editar' && abierta !== 'medicacion'" :items="items" @eliminar="eliminar" @editar="editar" />
+        <ListaRegistros v-if="abierta !== 'editar' && abierta !== 'medicacion' && abierta !== 'peso'" :items="items" @eliminar="eliminar" @editar="editar" />
       </HojaCarga>
     </template>
 

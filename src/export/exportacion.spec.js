@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { crearDB } from '../db/database.js'
-import { armarDias, armarRegistros, leerAlimentacion, nombreArchivo, ultimosDias } from './datos.js'
+import { armarDias, armarRegistros, leerAlimentacion, leerPesos, nombreArchivo, ultimosDias } from './datos.js'
 import { generarPdf } from './pdf.js'
 import { generarExcel } from './excel.js'
 import { entregarArchivo } from './compartir.js'
@@ -65,11 +65,36 @@ async function dias(desde, hasta) {
 }
 const texto = (buf, n = 5) => new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0, n))
 
+describe('leerPesos', () => {
+  it('lee los pesajes del rango, del más viejo al más nuevo, con la diferencia dentro del rango', async () => {
+    await base.pesos.bulkAdd([
+      { kg: 79.2, fecha: '2026-01-07', fechaHora: '2026-01-07T08:00' },
+      { kg: 80, fecha: '2026-01-05', fechaHora: '2026-01-05T08:00' },
+      { kg: 70, fecha: '2026-02-20', fechaHora: '2026-02-20T08:00' }
+    ])
+    expect(await leerPesos(base, '2026-01-05', '2026-01-07')).toEqual([
+      { fecha: '2026-01-05', hora: '08:00', kg: 80, diferencia: null },
+      { fecha: '2026-01-07', hora: '08:00', kg: 79.2, diferencia: -0.8 }
+    ])
+    expect(await leerPesos(base, '2026-03-01', '2026-03-05')).toEqual([])
+  })
+})
+
 describe('PDF', () => {
   it('genera un PDF válido', async () => {
     const pdf = generarPdf(await dias('2026-01-05', '2026-01-07'))
     expect(texto(pdf)).toBe('%PDF-')
     expect(pdf.byteLength).toBeGreaterThan(1000)
+  })
+  it('con pesos suma la sección Peso; sin pesos en el rango lo avisa', async () => {
+    const pesos = [{ fecha: '2026-01-05', hora: '08:00', kg: 80, diferencia: null }, { fecha: '2026-01-07', hora: '08:00', kg: 79.2, diferencia: -0.8 }]
+    const base0 = await dias('2026-01-05', '2026-01-07')
+    const sin = generarPdf(base0)
+    const con = generarPdf({ ...base0, pesos })
+    const vacio = generarPdf({ ...base0, pesos: [] })
+    expect(texto(con)).toBe('%PDF-')
+    expect(con.byteLength).toBeGreaterThan(sin.byteLength)
+    expect(vacio.byteLength).toBeGreaterThan(sin.byteLength)
   })
   it('agrega páginas cuando hay muchos días', async () => {
     const corto = generarPdf(await dias('2026-01-05', '2026-01-06'))
@@ -85,6 +110,14 @@ describe('Excel', () => {
     const buf = await generarExcel(await dias('2026-01-05', '2026-01-07'))
     expect(texto(buf, 2)).toBe('PK')
     expect(buf.byteLength).toBeGreaterThan(1000)
+  })
+  it('con pesos suma la hoja Peso', async () => {
+    const base0 = await dias('2026-01-05', '2026-01-07')
+    const pesos = [{ fecha: '2026-01-05', hora: '08:00', kg: 80, diferencia: null }, { fecha: '2026-01-07', hora: '08:00', kg: 79.2, diferencia: -0.8 }]
+    const sin = await generarExcel(base0)
+    const con = await generarExcel({ ...base0, pesos })
+    expect(texto(con, 2)).toBe('PK')
+    expect(con.byteLength).toBeGreaterThan(sin.byteLength)
   })
   it('funciona sin registros', async () => {
     const buf = await generarExcel({ dias: [], registros: [] })

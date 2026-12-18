@@ -26,10 +26,24 @@ beforeEach(async () => {
 describe('crearBackup y leerBackup', () => {
   it('incluye todas las tablas y deja afuera las claves locales', async () => {
     const b = await crearBackup(base, new Date('2026-01-10T12:00:00Z'))
-    expect(b).toMatchObject({ app: 'appHabitos', version: 3, exportadoEn: '2026-01-10T12:00:00.000Z' })
+    expect(b).toMatchObject({ app: 'appHabitos', version: 4, exportadoEn: '2026-01-10T12:00:00.000Z' })
     expect(b.tablas.comidas).toHaveLength(1)
     expect(b.tablas.config.map((f) => f.clave)).toEqual(['vasoMl'])
     expect(resumenBackup(b)).toMatchObject({ comidas: 1, agua: 1, canjes: 1, extras: 0, config: 1 })
+  })
+
+  it('los pesajes viajan en el backup y se restauran', async () => {
+    await base.pesos.add({ kg: 78.4, fecha: '2026-01-05', fechaHora: '2026-01-05T08:00' })
+    const b = await crearBackup(base)
+    expect(resumenBackup(b).pesos).toBe(1)
+    await base.pesos.clear()
+    await restaurarBackup(base, leerBackup(JSON.stringify(b)), 'reemplazar')
+    expect(await base.pesos.toArray()).toMatchObject([{ kg: 78.4, fecha: '2026-01-05' }])
+  })
+
+  it('un backup anterior sin pesos se lee igual', () => {
+    const viejo = { app: 'appHabitos', version: 3, tablas: { agua: [] } }
+    expect(leerBackup(JSON.stringify(viejo)).tablas.agua).toEqual([])
   })
 
   it('leerBackup acepta un backup propio', async () => {
@@ -122,7 +136,7 @@ describe('evaluarRecordatorio', () => {
       }
     }
     const b = leerBackup(JSON.stringify(v1))
-    expect(b.version).toBe(3)
+    expect(b.version).toBe(4)
     expect(b.tablas.caminatas).toBeUndefined()
     expect(b.tablas.minutos.map((m) => [m.habitoId, m.opcion, m.minutos])).toEqual([
       ['caminata', 'Calle', 30], ['piano', 'Hanon (precalentamiento)', 10], ['piano', 'Gymnopédie', 20]

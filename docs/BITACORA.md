@@ -292,3 +292,19 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Pendientes / próximos pasos:**
   - Probar en el iPhone: cargar el Excel real desde el selector de archivos, backup de gastos y la hoja de compartir.
   - Nada de las fases 7 a 11 se subió a GitHub todavía.
+
+---
+
+## Iteración 16 — 2026-12-18 — Fase 12: registro de peso
+
+- **Rama:** `feature/fase-12-peso` (desde `develop`)
+- **Qué se hizo:** se agregó el registro de peso. Una tarjeta «Peso» en Hoy muestra el último peso; al tocarla se abre una hoja para cargar un pesaje (kilos con un decimal, fecha y hora actuales y editables), con un gráfico de evolución y la lista de pesajes con la diferencia respecto del anterior, corrección de fecha y borrado. La exportación para la nutricionista suma un tilde «Incluir peso»: si está activo, el PDF lleva una sección «Peso» y el Excel una hoja «Peso» con los pesajes del rango. La base pasó a la versión 7 (tabla `pesos`) y el backup a la versión 4. Además, al restaurar un backup ahora también se recargan medicación y peso (antes la medicación no se refrescaba hasta reabrir la app).
+- **Decisiones tomadas (y quién las tomó):**
+  - Tarjeta en Hoy, kilos con un decimal, lista con gráfico, sin XP, tilde de exportación apagado por defecto (usuario).
+  - Se aceptan pesos entre 20 y 400 kg, con coma o punto, para evitar errores de tipeo (Claude).
+  - La tarjeta se muestra como cumplida si ya se cargó un peso hoy, solo como señal visual (Claude, igual que la medicación).
+- **Archivos creados/modificados:** `src/utils/peso.js`, `src/stores/peso.js`, `src/components/PanelPeso.vue`, `src/db/database.js`, `src/export/` (`backup`, `datos`, `excel`, `pdf`), `src/components/` (`SeccionExportar`, `SeccionBackup`), `src/App.vue`, tests, `CLAUDE.md`, `README.md`, `docs/PLAN.md`.
+- **Tests y coverage:** 303 tests, todos pasan. Coverage: 94,1% sentencias, 90,9% ramas, 89,7% funciones, 95,3% líneas (umbral 70%).
+- **Revisión:** se vio la hoja de peso con ancho de iPhone en el navegador del panel (con pesajes de prueba, borrados después). No se abrió el PDF ni el Excel exportados con peso, ni se probó en el iPhone real.
+- **Pendientes / próximos pasos:**
+  - Probar en el iPhone la exportación con el tilde y abrir el Excel en Numbers o Excel.
