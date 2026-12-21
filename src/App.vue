@@ -194,7 +194,7 @@ async function eliminar(item) {
     <PantallaGastos v-else-if="vista === 'gastos'" @volver="cambiarVista('hoy')" />
     <Ajustes v-else />
   </main>
-  <TabBar :activa="vista" @cambiar="cambiarVista" />
+  <TabBar v-if="vista !== 'gastos'" :activa="vista" @cambiar="cambiarVista" />
   <CelebracionHost :efectos="store.efectos" />
   <NovedadesHost :efectos="store.efectos" />
   </div>

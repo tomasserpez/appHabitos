@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import { importe, mesLargo } from '../../gastos/formato.js'
+import { sumarMes } from '../../gastos/logica.js'
 import FormFijo from './FormFijo.vue'
 
 const gastos = useGastosStore()
@@ -29,6 +30,8 @@ async function hacer(accion, datos, texto, despues) {
 }
 const guardarFijo = (d) => hacer('fijo', d, 'Fijo guardado.', () => { alta.value = false; editandoId.value = '' })
 const guardarMonto = () => hacer('montoFijo', montoDe.value, 'Monto guardado.', () => { montoDe.value = null })
+const mover = (n) => { cerrar(); gastos.irAMes(sumarMes(mes.value, n)) }
+function cerrar() { montoDe.value = null; editandoId.value = ''; alta.value = false; mensaje.value = '' }
 function cambiarMonto(f) {
   montoDe.value = { id: f.id, monto: f.monto || '', moneda: f.moneda, soloEsteMes: false, desde: mes.value, nombre: f.nombre }
 }
@@ -36,13 +39,18 @@ function cambiarMonto(f) {
 
 <template>
   <div>
-    <p class="chico">Montos vigentes en {{ mesLargo(mes) }}.</p>
+    <nav class="mes-nav">
+      <button type="button" aria-label="Mes anterior" @click="mover(-1)">‹</button>
+      <h2>{{ mesLargo(mes) }}</h2>
+      <button type="button" aria-label="Mes siguiente" @click="mover(1)">›</button>
+    </nav>
+    <p class="chico">Elegí el mes y tocá «Cambiar monto». Lo que cambies nunca modifica los meses anteriores.</p>
     <p v-if="mensaje" class="mensaje" role="status">{{ mensaje }}</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 
     <template v-for="grupo in [{ titulo: 'Ingresos fijos', lista: ingresos }, { titulo: 'Gastos fijos', lista: egresos }]" :key="grupo.titulo">
-      <section v-if="grupo.lista.length" class="tarjeta-g">
-        <h3>{{ grupo.titulo }}</h3>
+      <section v-if="grupo.lista.length" class="caja">
+        <h2>{{ grupo.titulo }}</h2>
         <ul class="lista">
           <li v-for="f in grupo.lista" :key="f.id">
             <FormFijo v-if="editandoId === f.id" :fijo="f" :tarjetas="gastos.db.Tarjetas" :mes-inicial="mes"
@@ -55,20 +63,23 @@ function cambiarMonto(f) {
               <p class="chico">
                 {{ nombreMedio(f.medio) }}<template v-if="f.categoria"> · {{ f.categoria }}</template>
                 <template v-if="f.registrado"> · ya registrado: {{ importe(f.registrado.monto, f.registrado.moneda) }}</template>
-                <template v-if="f.proximoCambio"> · desde {{ mesLargo(f.proximoCambio.desde) }}: {{ importe(f.proximoCambio.monto, f.proximoCambio.moneda) }}</template>
+                <template v-if="f.proximoCambio"> · 📅 desde {{ mesLargo(f.proximoCambio.desde) }}: {{ importe(f.proximoCambio.monto, f.proximoCambio.moneda) }}</template>
                 <template v-if="f.nota"> · {{ f.nota }}</template>
               </p>
               <div class="acciones">
-                <button type="button" class="chip" @click="cambiarMonto(f)">Cambiar monto</button>
-                <button type="button" class="chip" @click="editandoId = f.id; alta = false">Editar</button>
+                <button type="button" class="chip" @click="cambiarMonto(f)">✏️ Cambiar monto</button>
+                <button type="button" class="chip" @click="editandoId = f.id; alta = false">Más opciones</button>
               </div>
-              <form v-if="montoDe?.id === f.id" class="form" @submit.prevent="guardarMonto">
-                <label>Monto nuevo<input v-model="montoDe.monto" type="number" inputmode="decimal" min="0" step="any" /></label>
-                <label>Moneda<select v-model="montoDe.moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
-                <label>Rige desde (mes)<input v-model="montoDe.desde" type="month" /></label>
-                <label class="check"><input v-model="montoDe.soloEsteMes" type="checkbox" /> Solo ese mes (después vuelve al monto anterior)</label>
-                <button type="submit" :disabled="montoDe.monto === ''">Guardar monto</button>
-                <button type="button" class="sec" @click="montoDe = null">Cancelar</button>
+              <form v-if="montoDe?.id === f.id" class="formu" @submit.prevent="guardarMonto">
+                <label>¿Cuánto es en {{ mesLargo(mes) }}?
+                  <input v-model="montoDe.monto" type="number" inputmode="decimal" min="0" step="any" />
+                </label>
+                <div class="chips">
+                  <button type="button" class="chip" :class="{ sel: montoDe.soloEsteMes }" @click="montoDe.soloEsteMes = true">Solo en {{ mesLargo(mes) }}</button>
+                  <button type="button" class="chip" :class="{ sel: !montoDe.soloEsteMes }" @click="montoDe.soloEsteMes = false">Desde {{ mesLargo(mes) }} en adelante</button>
+                </div>
+                <button type="submit" class="btn" :disabled="montoDe.monto === ''">Guardar monto</button>
+                <button type="button" class="btn sec" @click="montoDe = null">Cancelar</button>
               </form>
             </div>
           </li>
@@ -77,8 +88,8 @@ function cambiarMonto(f) {
     </template>
     <p v-if="!gastos.estado.fijos.length && !alta" class="chico">Todavía no hay fijos (sueldo, alquiler, suscripciones...).</p>
 
-    <section v-if="alta" class="tarjeta-g">
-      <h3>Nuevo fijo</h3>
+    <section v-if="alta" class="caja">
+      <h2>Nuevo fijo</h2>
       <FormFijo :tarjetas="gastos.db.Tarjetas" :mes-inicial="mes" @guardar="guardarFijo" @cancelar="alta = false" />
     </section>
     <button v-else type="button" class="agregar" @click="alta = true; editandoId = ''">Agregar fijo</button>
@@ -86,18 +97,16 @@ function cambiarMonto(f) {
 </template>
 
 <style scoped>
-.tarjeta-g { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
-h3 { margin: 0 0 6px; font-size: .95rem; font-weight: 600; color: var(--acento-claro); }
 .chico { color: var(--texto-suave); font-size: .85rem; margin: 4px 0; }
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .fila { display: flex; justify-content: space-between; gap: 8px; }
 .inactivo { opacity: .55; }
 .medio { color: var(--texto-suave); }
 .acciones { display: flex; gap: 8px; margin-top: 6px; }
-.chip { border: 1px solid var(--borde); background: var(--n1); color: inherit; font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 999px; }
 .agregar { width: 100%; padding: 14px; border-radius: 12px; border: 1px dashed var(--borde); background: none; color: var(--acento-claro); font: inherit; }
-.sec { background: var(--n1) !important; }
-.check { flex-direction: row !important; align-items: center; gap: 8px !important; }
+.formu { display: grid; gap: 10px; margin: 8px 0; }
+.formu label { display: grid; gap: 6px; font-size: .9rem; color: var(--texto-suave); }
+.formu input { padding: 12px; font-size: 16px; border-radius: 12px; border: 1px solid var(--borde); background: var(--panel-solida); color: inherit; }
 .mensaje { color: var(--ok); }
 .error { color: var(--rosa); }
 </style>
