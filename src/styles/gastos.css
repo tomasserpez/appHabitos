@@ -1,0 +1,36 @@
+/* Estilo compartido de la pestaña Gastos (inspirado en el gestor original, con el tema espacial). */
+.gastos { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.gastos .caja,
+.gastos .tarjeta-g { background: var(--panel); border: 1px solid var(--borde); border-radius: 18px; padding: 16px; margin-bottom: 12px; backdrop-filter: blur(6px); }
+.gastos .caja h2,
+.gastos .tarjeta-g h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: var(--acento-claro); }
+.gastos .dato { display: flex; align-items: center; gap: 14px; margin: 4px 0; }
+.gastos .dato .icono { font-size: 2rem; line-height: 1; }
+.gastos .dato .etiqueta { font-size: .9rem; color: var(--texto-suave); }
+.gastos .dato .valor { font-size: 1.8rem; font-weight: 800; text-shadow: 0 0 14px var(--acento); }
+.gastos .dato .valor.bien { color: var(--ok); }
+.gastos .dato .valor.mal { color: var(--rosa); }
+.gastos .suave { color: var(--texto-suave); font-size: .85rem; }
+.gastos .barra { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .1); overflow: hidden; margin: 10px 0 6px; }
+.gastos .barra > span { display: block; height: 100%; background: linear-gradient(90deg, var(--ok), var(--cian)); border-radius: 6px; }
+.gastos .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--borde); }
+.gastos .fila:first-child { border-top: 0; }
+.gastos .fila .nombre { font-weight: 600; }
+.gastos .fila .detalle { display: block; font-size: .8rem; color: var(--texto-suave); font-weight: 400; }
+.gastos .fila .monto { font-weight: 700; white-space: nowrap; }
+.gastos .fila .monto.bien { color: var(--ok); }
+.gastos .fila .monto.mal { color: var(--rosa); }
+.gastos .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gastos .chip { border: 1px solid var(--borde); background: var(--n1); color: inherit; font: inherit; padding: 10px 14px; border-radius: 999px; min-height: 44px; }
+.gastos .chip.sel { background: var(--acento-fuerte); border-color: var(--acento-fuerte); color: #fff; font-weight: 700; }
+.gastos .chip-chico { border: 1px solid var(--borde); background: var(--n1); color: inherit; font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 999px; }
+.gastos .btn { width: 100%; padding: 16px; border: 0; border-radius: 14px; background: var(--acento-fuerte); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; box-shadow: 0 0 18px rgba(111, 92, 240, .45); }
+.gastos .btn:disabled { opacity: .4; box-shadow: none; }
+.gastos .btn.sec { background: var(--n1); box-shadow: none; }
+.gastos .borrar { border: 1px solid var(--borde); background: none; color: inherit; font: inherit; font-size: .8rem; padding: 4px 10px; border-radius: 8px; }
+.gastos .aviso { color: var(--rosa); margin: 6px 0; }
+.gastos .exito { color: var(--ok); margin: 6px 0; }
+.gastos .vacio { color: var(--texto-suave); text-align: center; }
+.gastos .mes-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.gastos .mes-nav h2 { margin: 0; font-size: 1.1rem; text-transform: capitalize; }
+.gastos .mes-nav button { border: 1px solid var(--borde); background: var(--panel); color: inherit; font-size: 1.3rem; width: 44px; height: 44px; border-radius: 50%; }
