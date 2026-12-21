@@ -282,23 +282,36 @@ describe('App', () => {
   describe('pestaña Gastos', () => {
     const irAGastos = async (w) => {
       await w.findAll('.tabbar button')[3].trigger('click')
-      await vi.waitFor(() => expect(w.find('.gastos .menu').exists()).toBe(true))
-      await vi.waitFor(() => expect(w.find('.gastos .vacio').exists()).toBe(false))
+      await vi.waitFor(() => expect(w.find('.gastos .barra-gastos').exists()).toBe(true))
+      await vi.waitFor(() => expect(w.find('.gastos > .vacio').exists()).toBe(false))
     }
-    const secciones = (w) => w.findAll('.gastos .menu button')
-    const ir = (w, texto) => secciones(w).find((b) => b.text() === texto).trigger('click')
-    const llenar = async (el, valor) => { await el.setValue(valor); await el.trigger('change') }
+    const barra = (w) => w.findAll('.gastos .barra-gastos button')
+    const textosBarra = (w) => barra(w).map((b) => b.find('.texto').text())
+    const ir = (w, texto) => barra(w).find((b) => b.find('.texto').text() === texto).trigger('click')
+    /** Abre una subsección de «Más» (Fijos, Tarjetas, Simular, Datos). */
+    const irMas = async (w, texto) => {
+      await ir(w, 'Más')
+      await w.findAll('.mas .chips button').find((b) => b.text() === texto).trigger('click')
+    }
+    const textosMas = (w) => w.findAll('.mas .chips button').map((b) => b.text())
+    /** Abre un desplegable por su título. */
+    const abrir = (w, texto) => w.findAll('.desplegable .cabecera').find((b) => b.text().includes(texto)).trigger('click')
+    const mesActual = (w) => w.find('.mes-nav h2').text()
 
-    it('arranca en blanco, con menú propio y botón para volver a hábitos', async () => {
+    it('arranca en blanco, con barra propia y botón para volver a hábitos', async () => {
       const w = await montar()
       await irAGastos(w)
       expect(w.text()).toContain('Gestor en blanco')
-      expect(secciones(w).map((b) => b.text())).toEqual(['Hoy', 'Cargar', 'Mi mes', 'Fijos', 'Tarjetas', 'Datos'])
-      await w.find('.gastos .volver').trigger('click')
+      expect(textosBarra(w)).toEqual(['Hoy', 'Cargar', 'Mi mes', 'Más'])
+      expect(w.find('.tabbar').exists()).toBe(false)
+      await ir(w, 'Más')
+      expect(textosMas(w)).toEqual(['Fijos', 'Tarjetas', 'Datos'])
+      await w.find('.mas .volver').trigger('click')
       expect(w.find('h1').text()).toBe('Hoy')
+      expect(w.find('.tabbar').exists()).toBe(true)
     })
 
-    it('carga un gasto en efectivo y aparece en lo último cargado', async () => {
+    it('carga un gasto en efectivo y aparece en últimos gastos', async () => {
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Cargar')
@@ -306,36 +319,36 @@ describe('App', () => {
       await w.find('input[type=number]').setValue(1500)
       await w.find('input[type=text]').setValue('Pan')
       await w.find('form').trigger('submit')
-      await vi.waitFor(() => expect(w.text()).toContain('Lo último que cargaste'))
+      await vi.waitFor(() => expect(w.text()).toContain('Últimos gastos'))
       expect(w.text()).toContain('Pan')
       expect(w.text()).toContain('$ 1.500')
     })
 
-    it('un monto inválido no se guarda y se avisa', async () => {
+    it('un monto inválido no se guarda', async () => {
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Cargar')
-      expect(w.find('button.grande').attributes('disabled')).toBeDefined()
+      expect(w.find('button.btn').attributes('disabled')).toBeDefined()
     })
 
-    it('con datos cargados muestra comida, vencimiento y deuda; sirve el atajo y registrar lo previsto', async () => {
+    it('con datos cargados muestra comida, vencimiento y deuda; sirve el atajo', async () => {
       await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
       expect(w.text()).toContain('Plata para comida')
-      expect(w.text()).toContain('Próximo vencimiento')
-      expect(w.text()).toContain('Deuda de tarjetas')
+      expect(w.text()).toContain('Vence')
+      expect(w.text()).toContain('Pagado:')
       expect(w.text()).not.toContain('Gestor en blanco')
       await w.find('.chips button').trigger('click')
-      expect(secciones(w)[1].classes()).toContain('activa')
-      expect(w.find('select').exists()).toBe(true)
+      expect(barra(w)[1].classes()).toContain('activa')
+      expect(w.find('input[type=number]').exists()).toBe(true)
     })
 
     it('datos: guarda tipo de cambio y plata para comida, y borra todo con confirmación', async () => {
       await guardarTablas(dbGastos, datosDeEjemplo())
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Datos')
+      await irMas(w, 'Datos')
       const forms = w.findAll('form')
       await forms[0].find('input').setValue(1300)
       await forms[0].trigger('submit')
@@ -348,7 +361,7 @@ describe('App', () => {
     it('datos: un archivo que no es Excel muestra el error y no pide reemplazar', async () => {
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Datos')
+      await irMas(w, 'Datos')
       const input = w.find('input[type=file]')
       Object.defineProperty(input.element, 'files', { value: [new File(['hola'], 'x.xlsx')] })
       await input.trigger('change')
@@ -356,11 +369,13 @@ describe('App', () => {
       expect(w.find('.confirmar').exists()).toBe(false)
     })
 
-    it('datos: cargar un Excel habilita Simular y Deuda; un backup sin la marca no', async () => {
+    it('datos: cargar un Excel habilita Deuda y Simular; un backup sin la marca no', async () => {
       const w = await montar()
       await irAGastos(w)
-      expect(secciones(w).map((b) => b.text())).not.toContain('Simular')
-      await ir(w, 'Datos')
+      await ir(w, 'Más')
+      expect(textosMas(w)).not.toContain('Simular')
+      expect(textosBarra(w)).not.toContain('Deuda')
+      await w.findAll('.mas .chips button').find((b) => b.text() === 'Datos').trigger('click')
       const blob = await writeExcelFile([
         { sheet: 'config', data: [['clave', 'valor'].map((value) => ({ value })), ['inicio', '2026-01'], ['tipoCambio', 1000]] },
         { sheet: 'tarjetas', data: [['id', 'nombre', 'tem', 'iva', 'plan', 'consumoEstimado', 'diaCierre', 'diaVto', 'fijosDesde'].map((value) => ({ value })), ['t1', 'Tarjeta Uno', 0.05, 0.21, 'maximo', 0, 20, 28, '']] }
@@ -371,14 +386,14 @@ describe('App', () => {
       await vi.waitFor(() => expect(w.find('.confirmar').exists()).toBe(true))
       expect(w.find('.confirmar').text()).toContain('1 tarjetas')
       await w.find('.confirmar .fuerte').trigger('click')
-      await vi.waitFor(() => expect(secciones(w).map((b) => b.text())).toContain('Deuda'))
-      expect(secciones(w).map((b) => b.text())).toContain('Simular')
+      await vi.waitFor(() => expect(textosBarra(w)).toContain('Deuda'))
+      expect(textosMas(w)).toContain('Simular')
     })
 
     it('datos: restaurar un backup propio pide confirmar y reemplaza', async () => {
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Datos')
+      await irMas(w, 'Datos')
       const { crearBackupGastos } = await import('./gastos/backup.js')
       const archivo = new File([JSON.stringify(crearBackupGastos(datosDeEjemplo()))], 'g.json')
       const input = w.findAll('input[type=file]')[1]
@@ -396,21 +411,49 @@ describe('App', () => {
       await irAGastos(w)
       await ir(w, 'Mi mes')
       expect(w.text()).toContain('Plata disponible')
-      for (let i = 0; i < 36 && w.find('.mes h2').text() !== 'febrero 2026'; i++) {
+      for (let i = 0; i < 36 && mesActual(w) !== 'febrero 2026'; i++) {
         await w.find('button[aria-label="Mes anterior"]').trigger('click')
       }
-      expect(w.find('.mes h2').text()).toBe('febrero 2026')
+      expect(mesActual(w)).toBe('febrero 2026')
+      await abrir(w, 'Mis gastos')
       expect(w.text()).toContain('Super')
-      expect(w.text()).toContain('Supermercado')
       vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
       await w.find('button[aria-label="Borrar Super"]').trigger('click')
       await vi.waitFor(() => expect(w.text()).not.toContain('Super'))
     })
 
+    it('Mi mes: muestra las secciones del original (Entra, Sale, fijos, suscripciones, margen, categorías)', async () => {
+      await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      await ir(w, 'Mi mes')
+      const titulos = w.findAll('.desplegable .cabecera').map((b) => b.text())
+      for (const t of ['Mis gastos', 'Entra', 'Sale', 'Gastos fijos', 'Suscripciones', 'Mi margen', 'En qué se fue']) {
+        expect(titulos.some((x) => x.includes(t))).toBe(true)
+      }
+    })
+
+    it('Mi mes → Entra: cambia el monto del sueldo solo ese mes o desde ahí en adelante', async () => {
+      await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      await ir(w, 'Mi mes')
+      const sueldo = () => w.findAll('.ingreso').find((x) => x.text().includes('Sueldo'))
+      expect(sueldo().exists()).toBe(true)
+      await sueldo().find('.chip-chico').trigger('click')
+      await sueldo().find('input').setValue(777000)
+      await sueldo().findAll('.chip')[1].trigger('click')
+      await sueldo().find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('se actualizó'))
+      expect(sueldo().text()).toContain('$ 777.000')
+      await w.find('button[aria-label="Mes siguiente"]').trigger('click')
+      await vi.waitFor(() => expect(sueldo().text()).toContain('$ 777.000'))
+    })
+
     it('Fijos: agrega un fijo, le cambia el monto y lo edita', async () => {
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Fijos')
+      await irMas(w, 'Fijos')
       expect(w.text()).toContain('Todavía no hay fijos')
       await w.find('.agregar').trigger('click')
       const f = () => w.find('form')
@@ -420,25 +463,41 @@ describe('App', () => {
       await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('Fijo guardado'))
       expect(w.text()).toContain('Alquiler')
       expect(w.text()).toContain('$ 100.000')
-      await w.findAll('.chip').find((b) => b.text() === 'Cambiar monto').trigger('click')
+      await w.findAll('.chip').find((b) => b.text().includes('Cambiar monto')).trigger('click')
       await w.find('form input[type=number]').setValue(120000)
       await w.find('form').trigger('submit')
       await vi.waitFor(() => expect(w.text()).toContain('$ 120.000'))
-      await w.findAll('.chip').find((b) => b.text() === 'Editar').trigger('click')
+      await w.findAll('.chip').find((b) => b.text() === 'Más opciones').trigger('click')
       await w.find('form input[type=text]').setValue('Alquiler depto')
       await w.find('form').trigger('submit')
       await vi.waitFor(() => expect(w.text()).toContain('Alquiler depto'))
     })
 
-    it('Fijos: un monto vacío o un error de la lógica se muestran sin romper', async () => {
+    it('Fijos: un cambio de monto desde un mes no toca los meses anteriores', async () => {
       await guardarTablas(dbGastos, datosDeEjemplo())
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Fijos')
+      await irMas(w, 'Fijos')
+      const mes = w.find('.mes-nav h2').text()
+      await w.findAll('.fijo').find((x) => x.text().includes('Sueldo')).findAll('.chip')[0].trigger('click')
+      expect(w.text()).toContain(`Desde ${mes} en adelante`)
+      await w.find('form input[type=number]').setValue(999000)
+      await w.find('form').trigger('submit')
+      await vi.waitFor(() => expect(w.text()).toContain('$ 999.000'))
+      await w.find('button[aria-label="Mes anterior"]').trigger('click')
+      await vi.waitFor(() => expect(w.findAll('.fijo').find((x) => x.text().includes('Sueldo')).find('.fila').text()).toContain('$ 400.000'))
+      expect(w.text()).toContain(`desde ${mes}: $ 999.000`)
+    })
+
+    it('Fijos: un monto inválido se avisa sin romper', async () => {
+      await guardarTablas(dbGastos, datosDeEjemplo())
+      const w = await montar()
+      await irAGastos(w)
+      await irMas(w, 'Fijos')
       expect(w.text()).toContain('Sueldo')
       expect(w.text()).toContain('Ingresos fijos')
-      await w.findAll('.chip').find((b) => b.text() === 'Cambiar monto').trigger('click')
-      await w.find('form input[type=month]').setValue('')
+      await w.findAll('.chip').find((b) => b.text().includes('Cambiar monto')).trigger('click')
+      await w.find('form input[type=number]').setValue(-5)
       await w.find('form').trigger('submit')
       await vi.waitFor(() => expect(w.find('[role=alert]').exists()).toBe(true))
     })
@@ -446,7 +505,7 @@ describe('App', () => {
     it('Tarjetas sin Excel: se crea con nombre y días, muestra cuotas y no ofrece nada de deuda', async () => {
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Tarjetas')
+      await irMas(w, 'Tarjetas')
       expect(w.text()).toContain('Todavía no hay tarjetas')
       await w.find('.agregar').trigger('click')
       expect(w.find('form').findAll('input')).toHaveLength(3)
@@ -474,7 +533,7 @@ describe('App', () => {
       await guardarTablas(dbGastos, datos)
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Tarjetas')
+      await irMas(w, 'Tarjetas')
       expect(w.text()).toContain('Cuotas del próximo resumen')
       expect(w.text()).toContain('Heladera')
       expect(w.text()).not.toContain('TEM')
@@ -484,7 +543,7 @@ describe('App', () => {
       await guardarTablas(dbGastos, conAvanzado(dbEnBlanco(hoyISO())))
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Tarjetas')
+      await irMas(w, 'Tarjetas')
       await w.find('.agregar').trigger('click')
       const inputs = () => w.find('form').findAll('input')
       expect(inputs()).toHaveLength(7)
@@ -506,7 +565,7 @@ describe('App', () => {
     it('Tarjetas: un dato inválido se avisa', async () => {
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Tarjetas')
+      await irMas(w, 'Tarjetas')
       await w.find('.agregar').trigger('click')
       const inputs = w.find('form').findAll('input')
       await inputs[0].setValue('X')
@@ -519,12 +578,12 @@ describe('App', () => {
       await guardarTablas(dbGastos, datosDeEjemplo())
       const w = await montar()
       await irAGastos(w)
-      expect(w.text()).not.toContain('Próximo vencimiento')
-      expect(w.text()).not.toContain('Deuda de tarjetas')
+      expect(w.text()).not.toContain('Vence')
+      expect(w.text()).not.toContain('Pagado:')
       await ir(w, 'Mi mes')
       expect(w.text()).not.toContain('Sobrante del mes anterior')
       expect(w.text()).not.toContain('Pago de tarjetas')
-      expect(secciones(w).map((b) => b.text())).not.toContain('Deuda')
+      expect(textosBarra(w)).not.toContain('Deuda')
     })
 
     it('Mi mes con Excel muestra sobrante y pago de tarjetas', async () => {
@@ -532,28 +591,32 @@ describe('App', () => {
       const w = await montar()
       await irAGastos(w)
       await ir(w, 'Mi mes')
+      await abrir(w, '¿Cómo se calcula?')
       expect(w.text()).toContain('Sobrante del mes anterior')
       expect(w.text()).toContain('Pago de tarjetas')
-      expect(secciones(w).map((b) => b.text())).toContain('Simular')
+      expect(textosBarra(w)).toContain('Deuda')
+      await ir(w, 'Más')
+      expect(textosMas(w)).toContain('Simular')
     })
 
     it('Simular: calcula el pago máximo, recalcula al escribir y guarda el pago previsto', async () => {
       await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Simular')
+      await irMas(w, 'Simular')
       // Pasa al mes del resumen real de la tarjeta (marzo de 2026).
-      for (let i = 0; i < 36 && w.find('.mes h2').text() !== 'marzo 2026'; i++) {
+      for (let i = 0; i < 36 && mesActual(w) !== 'marzo 2026'; i++) {
         await w.find('button[aria-label="Mes anterior"]').trigger('click')
       }
-      expect(w.text()).toContain('Máximo que podés pagar')
-      expect(w.text()).toContain('Lo que queda debiendo')
+      expect(w.text()).toContain('¿Cuánto puedo pagar de la tarjeta?')
+      expect(w.text()).toContain('Te queda para la tarjeta')
+      expect(w.text()).toContain('Deuda total que te queda')
       const antes = w.text()
-      const ingresos = w.findAll('form input')[0]
+      const ingresos = w.findAll('.linea input')[0]
       await ingresos.setValue(0)
       await ingresos.trigger('input')
       expect(w.text()).not.toBe(antes)
-      await w.find('.usar').trigger('click')
+      await w.find('.respuesta + .caja + .caja .btn').trigger('click')
       await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('Pago previsto guardado'))
     })
 
@@ -561,19 +624,19 @@ describe('App', () => {
       await guardarTablas(dbGastos, conAvanzado(dbEnBlanco(hoyISO())))
       const vacio = await montar()
       await irAGastos(vacio)
-      await ir(vacio, 'Simular')
+      await irMas(vacio, 'Simular')
       expect(vacio.text()).toContain('Primero agregá una tarjeta')
       await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
-      await ir(w, 'Simular')
-      for (let i = 0; i < 48 && w.find('.mes h2').text() !== 'junio 2025'; i++) {
+      await irMas(w, 'Simular')
+      for (let i = 0; i < 48 && mesActual(w) !== 'junio 2025'; i++) {
         await w.find('button[aria-label="Mes anterior"]').trigger('click')
       }
       expect(w.find('[role=alert]').exists()).toBe(true)
     })
 
-    it('Deuda: muestra la proyección, abre el detalle de un mes y guarda plan, sueldo y compras', async () => {
+    it('Deuda: muestra la proyección, abre el detalle de un mes y guarda plan y compras', async () => {
       await guardarTablas(dbGastos, conAvanzado(datosDeEjemplo()))
       const w = await montar()
       await irAGastos(w)
@@ -582,14 +645,11 @@ describe('App', () => {
       expect(w.text()).toContain('Cómo baja')
       const mes = w.find('button.mesdeuda')
       await mes.trigger('click')
-      expect(w.find('.detalle').exists()).toBe(true)
+      expect(w.find('.detalle-mes').exists()).toBe(true)
       await w.findAll('.chips button')[0].trigger('click')
       await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('Plan guardado'))
       expect(w.text()).toContain('Ahorro en')
-      const sueldo = w.findAll('form').find((f) => f.text().includes('Monto nuevo'))
-      await sueldo.find('input[type=number]').setValue(500000)
-      await sueldo.trigger('submit')
-      await vi.waitFor(() => expect(w.find('[role=status]').text()).toContain('Sueldo actualizado'))
+      await abrir(w, 'Compras con tarjeta')
       const compras = w.findAll('form').find((f) => f.text().includes('Gasto por mes'))
       await compras.find('input').setValue(20000)
       await compras.trigger('submit')

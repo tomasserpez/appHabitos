@@ -337,3 +337,15 @@ Registro cronológico de cada iteración de trabajo. Formato definido en `CLAUDE
 - **Tests y coverage:** 313 tests, todos pasan; el coverage no cambia de forma relevante (umbral 70%).
 - **Revisión:** se verificó con ancho de iPhone en el navegador del panel: columnas alineadas con los días de la semana y filas de igual altura. No se probó en el teléfono real.
 - **Pendientes / próximos pasos:** ninguno.
+
+---
+
+## Iteración 19 — 2026-12-21 — Gastos con el estilo del gestor original
+
+- **Rama:** `feature/gastos-estilo-original` (desde `develop`)
+- **Qué se hizo:** se rediseñó la pestaña Gastos tomando como referencia un video del gestor original de Google. Barra inferior propia (Hoy, Cargar, Mi mes, Deuda, Más); Mi mes con secciones desplegables; tarjetas con números grandes, emojis y barra de progreso; Cargar con botones para categoría y medio de pago. Para que sea más claro: Simular quedó como una sola cuenta paso a paso, los ingresos se cambian desde Mi mes → Entra, y el cambio de monto de un fijo muestra el mes y pide elegir «solo en ese mes» o «desde ese mes en adelante» (nunca cambia meses anteriores).
+- **Decisiones tomadas (y quién las tomó):** barra propia de Gastos, reorganizar como el original, usar emojis con el tema espacial, editar ingresos en Mi mes → Entra y Simular en una sola cuenta (todas, el usuario). Wegoby, gym y el nuevo aguinaldo no se cargan en el código: son datos del teléfono y se cargan desde la app.
+- **Archivos creados/modificados:** `src/styles/gastos.css`, `src/components/gastos/` (`BarraGastos.vue`, `Desplegable.vue`, `GastosMas.vue` nuevos; `PantallaGastos`, `GastosHoy`, `CargarGasto`, `MiMes`, `Fijos`, `FormFijo`, `Simular`, `Deuda` rediseñados), `src/gastos/formato.js` (`iconoCategoria`), `src/App.vue`, `src/App.spec.js`, README, `docs/PLAN.md`, `docs/BITACORA.md`.
+- **Tests y coverage:** 316 tests pasan; coverage por encima del 70%.
+- **Revisión:** se revisó en el navegador con ancho de iPhone y datos de prueba inventados (Hoy, Mi mes, Entra, Simular). No se probó en el teléfono ni con el Excel real.
+- **Pendientes / próximos pasos:** cargar en la app los fijos Wegoby y gym desde enero y el aguinaldo de enero; revisar visualmente Tarjetas y Datos en el teléfono.

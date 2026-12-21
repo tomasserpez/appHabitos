@@ -51,7 +51,7 @@ function guardar() {
     <template v-if="!fijo">
       <label>Monto<input v-model="monto" type="number" inputmode="decimal" min="0" step="any" /></label>
       <label>Moneda<select v-model="moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
-      <label>Rige desde (mes)<input v-model="desde" type="month" /></label>
+      <label>Empieza en (los meses anteriores no cambian)<input v-model="desde" type="month" /></label>
     </template>
     <label>Nota<input v-model="nota" type="text" autocomplete="off" placeholder="Opcional" /></label>
     <label v-if="fijo" class="check"><input v-model="activo" type="checkbox" /> Activo</label>

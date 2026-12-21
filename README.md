@@ -15,7 +15,7 @@ Fases 1 a 13 hechas (la 13 es el modo simple de gastos; la 12 es el registro de 
 
 ## Gastos
 
-La pestaña "Gastos" es un gestor de gastos con su propio menú. Sus datos no vienen con la app: se cargan desde el teléfono con el Excel de Google Sheets (Datos → Elegir Excel) o se empieza en blanco. Viven en una base aparte de la de hábitos, con backup y borrado propios. Las funciones de deuda (Simular, Deuda, arrastres y saldos de tarjeta) están ocultas hasta cargar un Excel de gastos; sin Excel queda un gestor simple con cuotas. Cálculos en `src/gastos/logica.js`, pantallas en `src/components/gastos/`, datos de prueba inventados en `tests/datosGastos.js`.
+La pestaña "Gastos" es un gestor de gastos con su propia barra inferior (Hoy, Cargar, Mi mes, Deuda y Más). Sus datos no vienen con la app: se cargan desde el teléfono con el Excel de Google Sheets (Datos → Elegir Excel) o se empieza en blanco. Viven en una base aparte de la de hábitos, con backup y borrado propios. Las funciones de deuda (Simular, Deuda, arrastres y saldos de tarjeta) están ocultas hasta cargar un Excel de gastos; sin Excel queda un gestor simple con cuotas. Cálculos en `src/gastos/logica.js`, pantallas en `src/components/gastos/`, datos de prueba inventados en `tests/datosGastos.js`.
 
 ## Tecnología
 

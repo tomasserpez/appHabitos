@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useGastosStore } from '../../stores/gastos.js'
 import { CATEGORIAS, MEDIOS } from '../../gastos/logica.js'
 import { hoyISO } from '../../utils/fecha.js'
+import { iconoCategoria } from '../../gastos/formato.js'
 
 const props = defineProps({
   /** Atajo elegido en Hoy ({ nombre, categoria, medio }) para precargar el formulario. */
@@ -56,46 +57,62 @@ async function guardar() {
 </script>
 
 <template>
-  <form class="form" @submit.prevent="guardar">
-    <div class="tipos" role="group" aria-label="Qué querés cargar">
-      <button type="button" :class="{ activa: tipo === 'gasto' }" @click="tipo = 'gasto'">Gasto</button>
-      <button type="button" :class="{ activa: tipo === 'ingreso' }" @click="tipo = 'ingreso'">Ingreso</button>
-      <button v-if="tarjetas.length && gastos.avanzado" type="button" :class="{ activa: tipo === 'pago' }" @click="tipo = 'pago'">Pago de tarjeta</button>
+  <form class="caja cargar" @submit.prevent="guardar">
+    <h2>➕ Cargar</h2>
+    <div class="chips" role="group" aria-label="Qué querés cargar">
+      <button type="button" class="chip" :class="{ sel: tipo === 'gasto' }" @click="tipo = 'gasto'">💸 Gasto</button>
+      <button type="button" class="chip" :class="{ sel: tipo === 'ingreso' }" @click="tipo = 'ingreso'">💰 Ingreso</button>
+      <button v-if="tarjetas.length && gastos.avanzado" type="button" class="chip" :class="{ sel: tipo === 'pago' }" @click="tipo = 'pago'">💳 Pago de tarjeta</button>
     </div>
-    <label>Monto
+    <label class="monto-grande">Monto
       <input v-model="monto" type="number" inputmode="decimal" min="0" step="any" placeholder="0" />
     </label>
-    <label>Moneda
-      <select v-model="moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select>
-    </label>
-    <label v-if="tipo === 'pago'">Tarjeta
-      <select v-model="tarjeta"><option v-for="t in tarjetas" :key="t.id" :value="t.id">{{ t.nombre }}</option></select>
-    </label>
-    <label v-else>{{ tipo === 'ingreso' ? 'Entra a' : 'Medio de pago' }}
-      <select v-model="medio">
-        <option v-for="m in (tipo === 'ingreso' ? mediosIngreso : mediosGasto)" :key="m.valor" :value="m.valor">{{ m.texto }}</option>
-      </select>
-    </label>
-    <label v-if="tipo === 'gasto'">Categoría
-      <select v-model="categoria"><option v-for="c in CATEGORIAS" :key="c" :value="c">{{ c }}</option></select>
-    </label>
+    <div class="chips" role="group" aria-label="Moneda">
+      <button type="button" class="chip" :class="{ sel: moneda === 'ARS' }" @click="moneda = 'ARS'">Pesos</button>
+      <button type="button" class="chip" :class="{ sel: moneda === 'USD' }" @click="moneda = 'USD'">Dólares</button>
+    </div>
+
+    <template v-if="tipo === 'gasto'">
+      <p class="etiqueta-chips">Categoría</p>
+      <div class="chips" role="group" aria-label="Categoría">
+        <button v-for="c in CATEGORIAS" :key="c" type="button" class="chip" :class="{ sel: categoria === c }" @click="categoria = c">{{ iconoCategoria(c) }} {{ c }}</button>
+      </div>
+    </template>
+
+    <template v-if="tipo === 'pago'">
+      <p class="etiqueta-chips">Tarjeta</p>
+      <div class="chips" role="group" aria-label="Tarjeta">
+        <button v-for="t in tarjetas" :key="t.id" type="button" class="chip" :class="{ sel: tarjeta === t.id }" @click="tarjeta = t.id">{{ t.nombre }}</button>
+      </div>
+    </template>
+    <template v-else>
+      <p class="etiqueta-chips">{{ tipo === 'ingreso' ? 'Entra a' : 'Medio de pago' }}</p>
+      <div class="chips" role="group" aria-label="Medio de pago">
+        <button v-for="m in (tipo === 'ingreso' ? mediosIngreso : mediosGasto)" :key="m.valor" type="button" class="chip" :class="{ sel: medio === m.valor }" @click="medio = m.valor">{{ m.texto }}</button>
+      </div>
+    </template>
+
     <label v-if="conTarjeta">Cuotas
       <input v-model="cuotas" type="number" inputmode="numeric" min="1" max="60" />
     </label>
-    <label v-if="tipo !== 'pago'">Detalle
-      <input v-model="detalle" type="text" placeholder="Opcional" autocomplete="off" />
-    </label>
-    <label>Fecha
-      <input v-model="fecha" type="date" />
-    </label>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit" class="grande" :disabled="!valido || guardando">Guardar</button>
+    <div class="dos">
+      <label v-if="tipo !== 'pago'">Detalle (opcional)
+        <input v-model="detalle" type="text" placeholder="Opcional" autocomplete="off" />
+      </label>
+      <label>Fecha
+        <input v-model="fecha" type="date" />
+      </label>
+    </div>
+    <p v-if="error" class="aviso" role="alert">{{ error }}</p>
+    <button type="submit" class="btn" :disabled="!valido || guardando">Guardar</button>
   </form>
 </template>
 
 <style scoped>
-.tipos { display: flex; gap: 8px; }
-.tipos button { flex: 1; padding: 10px 4px; border: 0; border-radius: 10px; background: var(--panel); color: inherit; font: inherit; }
-.tipos button.activa { background: var(--acento); font-weight: 600; }
-.error { color: var(--rosa); margin: 0; }
+.cargar { display: grid; gap: 12px; }
+.cargar label { display: grid; gap: 6px; font-size: .85rem; color: var(--texto-suave); }
+.cargar input { padding: 12px; font: inherit; font-size: 16px; border-radius: 12px; border: 1px solid var(--borde); background: var(--panel-solida); color: var(--texto); min-width: 0; }
+.monto-grande input { font-size: 2rem; font-weight: 800; text-align: center; padding: 14px; }
+.etiqueta-chips { margin: 4px 0 -4px; font-size: .85rem; color: var(--texto-suave); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 </style>

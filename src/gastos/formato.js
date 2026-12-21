@@ -39,3 +39,17 @@ export function mesLargo(ym) {
 export function diaMes(fecha) {
   return `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`
 }
+
+const ICONOS = {
+  Supermercado: '🛒', 'Comida y delivery': '🍔', Transporte: '🚌', Compras: '🛍️', Suscripciones: '📺', Salud: '💊',
+  Mascotas: '🐾', Educación: '📚', Hogar: '🏠', Servicios: '💡', Ocio: '🎮', Otros: '📦'
+}
+
+/**
+ * Emoji de una categoría de gasto (📦 si no se conoce).
+ * @param {string} categoria
+ * @returns {string}
+ */
+export function iconoCategoria(categoria) {
+  return ICONOS[categoria] ?? '📦'
+}
